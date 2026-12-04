@@ -1,0 +1,9 @@
+download/
+download.zip
+prompt.md
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
+node_modules/

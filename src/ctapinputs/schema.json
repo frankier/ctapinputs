@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "ctap-job"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "design": {
+      "$ref": "#/$defs/design"
+    },
+    "plan": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "extensions": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "format",
+    "schemaVersion",
+    "design"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "call": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    "set": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "save": {
+          "type": "boolean"
+        },
+        "srcID": {
+          "type": "string"
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/call"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "calls"
+      ],
+      "additionalProperties": false
+    },
+    "pipeline": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stepSets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/set"
+          }
+        },
+        "config": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "stepSets"
+      ],
+      "additionalProperties": false
+    },
+    "instance": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pipeline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analysisRoot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "object"
+        },
+        "selected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "setOffset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "config": {
+          "type": "object"
+        },
+        "options": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "pipeline",
+        "analysisRoot"
+      ],
+      "additionalProperties": false
+    },
+    "design": {
+      "type": "object",
+      "properties": {
+        "pipelines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pipeline"
+          }
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/instance"
+          }
+        },
+        "measurements": {
+          "type": "object"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "roots": {
+          "type": "object"
+        },
+        "recipe": {
+          "type": "object"
+        },
+        "options": {
+          "type": "object"
+        },
+        "postprocess": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "pipelines",
+        "instances",
+        "measurements",
+        "cases"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

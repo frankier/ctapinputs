@@ -1,0 +1,101 @@
+"""Version 1 job resolver. All ordinals in legacy coordinates are one-based."""
+from copy import deepcopy
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+SCHEMA = json.loads(Path(__file__).with_name("schema.json").read_text())
+PROFILE = "ctap-e3b391b/v1"
+
+
+def index(rows, key="id"):
+    result = {}
+    for row in rows:
+        name = row[key]
+        if name in result:
+            raise ValueError(f"duplicate {key}: {name}")
+        result[name] = row
+    return result
+
+
+def digest(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
+def callbacks(value):
+    if isinstance(value, dict):
+        if value.get("$type") == "function":
+            yield value["id"]
+        else:
+            for field in value.values():
+                yield from callbacks(field)
+    elif isinstance(value, list):
+        for item in value:
+            yield from callbacks(item)
+
+
+def resolve(document):
+    Draft202012Validator(SCHEMA).validate(document)
+    design = document["design"]
+    defs = index(design["pipelines"])
+    instances = index(design["instances"])
+    cases = index(design["measurements"].get("measurement", []), "casename")
+    if len(set(design["cases"])) != len(design["cases"]) or set(design["cases"]) - cases.keys():
+        raise ValueError("duplicate or unknown selected measurement")
+    runs = []
+    requirements = set()
+    seen = set()
+    for name, spec in instances.items():
+        pipe = defs[spec["pipeline"]]
+        sets = index(pipe["stepSets"])
+        selected = spec.get("selected", list(sets))
+        if set(selected) - sets.keys() or len(set(selected)) != len(selected):
+            raise ValueError(f"{name}: invalid step set selection")
+        source = spec.get("source", {"kind": "raw"})
+        if source["kind"] == "checkpoint":
+            parent = source["instanceId"]
+            if parent not in seen:
+                raise ValueError(f"{name}: checkpoint source must precede consumer")
+            parent_sets = index(defs[instances[parent]["pipeline"]]["stepSets"])
+            if not parent_sets[source["stepSetId"]].get("save", True):
+                raise ValueError(f"{name}: source checkpoint is unsaved")
+        elif source["kind"] not in ("raw", "external"):
+            raise ValueError(f"{name}: unknown source kind")
+        bound = []
+        previous = source
+        for ordinal, step in enumerate(sets.values(), 1):
+            index(step["calls"])
+            checkpoint = previous
+            if step.get("srcID"):
+                src = step["srcID"]
+                checkpoint = ({"kind":"checkpoint","instanceId":name,"stepSetId":src}
+                              if src in sets and src in list(sets)[:ordinal-1] and sets[src].get("save", True)
+                              else {"kind":"external","srcID":src})
+            if step["id"] in selected:
+                calls = []
+                for pos, call in enumerate(step["calls"], 1):
+                    requirements.add(call["operation"])
+                    requirements.update(callbacks(call["args"]))
+                    calls.append({**call, "funAtSet":pos})
+                bound.append({**step, "save":step.get("save",True), "calls":calls,
+                              "input":checkpoint,"qcSet":ordinal + spec.get("setOffset",0)})
+            if step.get("save",True):
+                previous = {"kind":"checkpoint","instanceId":name,"stepSetId":step["id"]}
+        seen.add(name)
+        runs.append({**spec,"config":{**pipe.get("config",{}),**spec.get("config",{})},
+                     "options":{**design.get("options",{}),**spec.get("options",{})},"stepSets":bound})
+    plan = {"profile":PROFILE, "designDigest":digest(design), "instances":runs,
+            "requirements":sorted(requirements),"cases":design["cases"],
+            "measurements":design["measurements"], "roots":design.get("roots",{}),
+            "postprocess":design.get("postprocess",[])}
+    return {**document,"plan":deepcopy(plan)}
+
+
+def checked_plan(document):
+    expected = resolve(document)["plan"]
+    if "plan" in document and document["plan"] != expected:
+        raise ValueError("stale or modified execution plan")
+    return expected
+

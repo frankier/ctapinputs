@@ -1,0 +1,17 @@
+[project]
+name = "ctapinputs"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "Capture CTAP jobs and resolve executable JSON designs"
+dependencies = ["jsonschema>=4.22"]
+[project.optional-dependencies]
+importer = ["oct2py>=5.8", "openpyxl>=3.1"]
+[dependency-groups]
+dev = ["pytest>=8", "ty", "ruff"]
+[project.scripts]
+ctapinputs = "ctapinputs.cli:main"
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+[tool.pytest.ini_options]
+testpaths = ["tests"]
