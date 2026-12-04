@@ -1,0 +1,177 @@
+"""Capture trusted configuration code and bind its invocations to the v1 model."""
+
+import hashlib
+import json
+import os
+import shlex
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+from .model import PROFILE, resolve
+
+
+def elements(value):
+    if isinstance(value, dict) and value.get("$type") in ("array", "cell", "struct"):
+        return value["data"]
+    return [value]
+
+
+def step_sets(raw, cfg):
+    bound = Counter()
+    complete = Counter()
+    result = []
+    selected = elements(cfg["pipe"]["runSets"])
+    for step in elements(raw["cfg"]["pipe"]["stepSets"]):
+        calls = []
+        for pos, fun in enumerate(elements(step["funH"]), 1):
+            name = fun["id"]
+            key = name.removeprefix("CTAP_").removeprefix("ctapeeg_")
+            if step["id"] in selected:
+                args = elements(cfg["ctap"][key])[bound[key]]
+                bound[key] += 1
+            else:
+                values = elements(raw["args"].get(key, {}))
+                args = values[0 if len(values) == 1 else complete[key]]
+            complete[key] += 1
+            if args == {key + "_user_params": 0}:
+                args = {}
+            calls.append(
+                {"id": f"{step['id']}.{pos}", "operation": "ctap:" + name, "args": args}
+            )
+        save = step.get("save", True)
+        s = {
+            "id": step["id"],
+            "save": save if isinstance(save, bool) else True,
+            "calls": calls,
+        }
+        if isinstance(step.get("srcID"), str):
+            s["srcID"] = step["srcID"]
+        result.append(s)
+    return result
+
+
+def import_job(entry, args=None, *, paths=(), mode="function", scratch=None):
+    entry = Path(entry).resolve(strict=True)
+    args = args or {}
+    scratch = Path(scratch or Path.home() / ".scratch")
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=scratch, prefix="ctapinputs-") as directory:
+        output = Path(directory) / "capture.json"
+        request = {
+            "entry": str(entry),
+            "args": args,
+            "mode": mode,
+            "paths": [str(Path(p).resolve()) for p in paths],
+            "output": str(output),
+        }
+        env = {
+            **os.environ,
+            "OCT2PY_TEMP_DIR": directory,
+            "TMPDIR": directory,
+            "OCT2PY_BACKEND": "disable",
+            "OCT2PY_LOAD_OCTAVERC": "false",
+            "CTAPI_METADATA_COMMAND": shlex.join(
+                [sys.executable, "-m", "ctapinputs.metadata"]
+            ),
+        }
+        subprocess.run(
+            [sys.executable, "-m", "ctapinputs.worker"],
+            cwd=directory,
+            env=env,
+            input=json.dumps(request),
+            text=True,
+            check=True,
+        )
+        captures = json.loads(output.read_text())
+    return compile_capture(captures, entry, args)
+
+
+def compile_capture(captures, entry, args):
+    definitions = {}
+    instances = []
+    roots = {}
+    post = []
+    measurements, selected_cases, previous_root = {}, [], None
+    for record in captures:
+        cfg = record["cfg"]
+        raw = record["raw"] or {"cfg": cfg, "args": {}}
+        pipe = cfg["pipe"]
+        dirs = cfg["env"]["paths"]
+        tapped = Path(dirs["ctapRoot"])
+        analysis = Path(dirs["analysisRoot"])
+        name = os.path.relpath(analysis, tapped).removesuffix("/tppd")
+        if any(s["id"] == name for s in instances):
+            name += f"@{len(instances) + 1}"
+        sets = step_sets(raw, cfg)
+        key = cfg["id"]
+        if key in definitions and definitions[key]["stepSets"] != sets:
+            key = name
+        definitions[key] = {"id": key, "stepSets": sets}
+        selected = elements(pipe["runSets"])
+        config = {k: v for k, v in cfg.items() if k not in ("ctap", "MC", "pipe")}
+        config["pipe"] = {
+            k: v
+            for k, v in pipe.items()
+            if k not in ("stepSets", "runSets", "runMeasurements")
+        }
+        instance = {
+            "id": name,
+            "pipeline": key,
+            "analysisRoot": str(analysis.relative_to(tapped)),
+            "selected": selected,
+            "setOffset": int(pipe["totalSets"]) - len(selected),
+            "options": record["options"],
+            "config": config,
+        }
+        if dirs["branchSource"]:
+            path = Path(dirs["branchSource"])
+            instance["source"] = {"kind": "external", "path": str(path)}
+            for parent in instances:
+                if tapped / parent["analysisRoot"] == path.parent:
+                    instance["source"] = {
+                        "kind": "checkpoint",
+                        "instanceId": parent["id"],
+                        "stepSetId": path.name,
+                    }
+        instances.append(instance)
+        roots["tapped"] = str(tapped)
+        if "pipe_src" in cfg and "export" in cfg:
+            post.append(
+                {
+                    "instanceId": name,
+                    "operation": "ctap:export_features_CTAP",
+                    "args": cfg["export"],
+                }
+            )
+        mc = {k: elements(v) for k, v in cfg["MC"].items()}
+        cases = elements(pipe["runMeasurements"])
+        if len(instances) > 1 and (
+            mc != measurements or cases != selected_cases or tapped != previous_root
+        ):
+            raise ValueError("Multiple datasets or output roots require separate jobs")
+        measurements, selected_cases, previous_root = mc, cases, tapped
+    design = {
+        "pipelines": list(definitions.values()),
+        "instances": instances,
+        "measurements": measurements,
+        "cases": selected_cases,
+        "roots": roots,
+        "recipe": captures[0]["recipe"],
+        "postprocess": post,
+    }
+    return resolve(
+        {
+            "format": "ctap-job",
+            "schemaVersion": 1,
+            "design": design,
+            "provenance": {
+                "entry": entry.name,
+                "sha256": hashlib.sha256(entry.read_bytes()).hexdigest(),
+                "arguments": args,
+                "profile": PROFILE,
+            },
+        }
+    )

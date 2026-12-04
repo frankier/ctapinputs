@@ -1,7 +1,8 @@
 """Version 1 job resolver. All ordinals in legacy coordinates are one-based."""
+
+import json
 from copy import deepcopy
 from hashlib import sha256
-import json
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -21,7 +22,11 @@ def index(rows, key="id"):
 
 
 def digest(value):
-    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    return sha256(
+        json.dumps(
+            value, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode()
+    ).hexdigest()
 
 
 def callbacks(value):
@@ -42,7 +47,10 @@ def resolve(document):
     defs = index(design["pipelines"])
     instances = index(design["instances"])
     cases = index(design["measurements"].get("measurement", []), "casename")
-    if len(set(design["cases"])) != len(design["cases"]) or set(design["cases"]) - cases.keys():
+    if (
+        len(set(design["cases"])) != len(design["cases"])
+        or set(design["cases"]) - cases.keys()
+    ):
         raise ValueError("duplicate or unknown selected measurement")
     runs = []
     requirements = set()
@@ -70,27 +78,54 @@ def resolve(document):
             checkpoint = previous
             if step.get("srcID"):
                 src = step["srcID"]
-                checkpoint = ({"kind":"checkpoint","instanceId":name,"stepSetId":src}
-                              if src in sets and src in list(sets)[:ordinal-1] and sets[src].get("save", True)
-                              else {"kind":"external","srcID":src})
+                checkpoint = (
+                    {"kind": "checkpoint", "instanceId": name, "stepSetId": src}
+                    if src in sets
+                    and src in list(sets)[: ordinal - 1]
+                    and sets[src].get("save", True)
+                    else {"kind": "external", "srcID": src}
+                )
             if step["id"] in selected:
                 calls = []
                 for pos, call in enumerate(step["calls"], 1):
                     requirements.add(call["operation"])
                     requirements.update(callbacks(call["args"]))
-                    calls.append({**call, "funAtSet":pos})
-                bound.append({**step, "save":step.get("save",True), "calls":calls,
-                              "input":checkpoint,"qcSet":ordinal + spec.get("setOffset",0)})
-            if step.get("save",True):
-                previous = {"kind":"checkpoint","instanceId":name,"stepSetId":step["id"]}
+                    calls.append({**call, "funAtSet": pos})
+                bound.append(
+                    {
+                        **step,
+                        "save": step.get("save", True),
+                        "calls": calls,
+                        "input": checkpoint,
+                        "qcSet": ordinal + spec.get("setOffset", 0),
+                    }
+                )
+            if step.get("save", True):
+                previous = {
+                    "kind": "checkpoint",
+                    "instanceId": name,
+                    "stepSetId": step["id"],
+                }
         seen.add(name)
-        runs.append({**spec,"config":{**pipe.get("config",{}),**spec.get("config",{})},
-                     "options":{**design.get("options",{}),**spec.get("options",{})},"stepSets":bound})
-    plan = {"profile":PROFILE, "designDigest":digest(design), "instances":runs,
-            "requirements":sorted(requirements),"cases":design["cases"],
-            "measurements":design["measurements"], "roots":design.get("roots",{}),
-            "postprocess":design.get("postprocess",[])}
-    return {**document,"plan":deepcopy(plan)}
+        runs.append(
+            {
+                **spec,
+                "config": {**pipe.get("config", {}), **spec.get("config", {})},
+                "options": {**design.get("options", {}), **spec.get("options", {})},
+                "stepSets": bound,
+            }
+        )
+    plan = {
+        "profile": PROFILE,
+        "designDigest": digest(design),
+        "instances": runs,
+        "requirements": sorted(requirements),
+        "cases": design["cases"],
+        "measurements": design["measurements"],
+        "roots": design.get("roots", {}),
+        "postprocess": design.get("postprocess", []),
+    }
+    return {**document, "plan": deepcopy(plan)}
 
 
 def checked_plan(document):
@@ -98,4 +133,3 @@ def checked_plan(document):
     if "plan" in document and document["plan"] != expected:
         raise ValueError("stale or modified execution plan")
     return expected
-
