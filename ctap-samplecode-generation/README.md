@@ -1,59 +1,11 @@
-## About
-This is CTAP code generation, a web tool to help users generate CTAP scripts and get to know the basic content of CTAP in an interactive way.
+# CTAP pipeline designer
 
-## Link to running application
-[CTAP code generation tool](https://ruoyanmeng.github.io/ctap/#/)
+Adapted from CTAP's sample code generator at e3b391b. The operation catalogue and
+linear/branch editing model now produce a ctapinputs v1 JSON design. Start with
+`npm ci && npm start`. Run `npm test` and `npm run build` for the static bundle.
 
-## To start a local version
-To start a local version, download and run:
-<pre><code>npm install</code></pre>
-<pre><code>npm start</code></pre>
-
-## Deploy on Github page
-<pre><code>npm run deploy</code></pre>
-
-## File Architecture
-```
-├── README.md
-├── package-lock.json
-├── package.json
-├── public
-│   └── index.html
-└── src
-    ├── Components // Presentational pages and logic operation containers
-    │   ├── BasicInfo.js 
-    │   ├── BranchPipesForm.js
-    │   ├── BranchTemplate.js
-    │   ├── FuncsSettingForm.js
-    │   ├── IntroPage.js
-    │   ├── LinearPipesForm.js
-    │   ├── Main.js // main container for different pesentational pages
-    │   ├── ReviewPage.js
-    │   └── Stepper.js
-    ├── Data // option data for CTAP functions and CTAP EEG channel locations
-    │   ├── CTAP_chanlocs.js 
-    │   └── CTAP_funcs.js
-    │── img 
-    │   ├── CTAP_Branch.png
-    │   ├── CTAP_HYDRA.jpg
-    │   └── CTAP_Linear.png
-    ├── Reducers // Provide required states to different pages
-    │   ├── ContextProvider.js   
-    │   └── Reducer.js
-    ├── Styles
-    │   ├── FormControlStyles.js
-    │   ├── IntroStyle.js
-    │   ├── MainStyles.js
-    │   └── StepperStyles.js
-    ├── App.js // Router
-    └── index.js // Render hole APP
-```
-
-### Frameworks used
-* ReactJS
-
-### Libraries used
-* material-ui
-* react-syntax-highlighter
-* react-router-dom
-* uuid
+The initial two-case example runs with the bundled Python reference backend.
+Edit measurement metadata and shared CTAP configuration under Dataset and
+configuration. Add calls in execution order and enter their arguments as JSON.
+A child runs once per selected parent checkpoint. Download the design, then run
+`ctapinputs resolve ctap-job.design.json -o ctap-job.json`.

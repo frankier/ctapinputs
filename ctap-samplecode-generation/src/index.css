@@ -1,13 +1,16 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+* {box-sizing:border-box}
+body {font:16px/1.5 "Inter",system-ui,sans-serif;color:#142d3a;background:#f5f7f8;margin:0}
+header {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.3rem 4vw;background:#153e50;color:white}
+h1 {font-size:clamp(1.3rem,3vw,2rem);margin:0} h2 {font-size:1.15rem;margin:0 0 .7rem}
+.layout {display:grid;grid-template-columns:minmax(14rem,1fr) minmax(0,3fr);gap:2rem;max-width:76rem;margin:auto;padding:2rem}
+aside>button {display:block;width:100%;text-align:left} button,input,textarea {font:inherit}
+button {border:1px solid #aebfc6;border-radius:.35rem;background:white;padding:.42rem .85rem;margin:.2rem .3rem .2rem 0;cursor:pointer}
+button:disabled {opacity:.5;cursor:default} button[aria-current=true],.primary {background:#d2f3e7;color:#16473e;border-color:#76aa9d}
+article,fieldset {padding:1.25rem;background:white;border:1px solid #d5dfe3;border-radius:.5rem;margin:1.1rem 0}
+label {display:grid;gap:.22rem;font-size:.9rem;font-weight:600;margin:.4rem 0}
+input,textarea {min-width:0;width:100%;border:1px solid #acbcc2;border-radius:.3rem;padding:.45rem;color:inherit}
+textarea {min-height:9rem;font-family:monospace}.check {display:flex;align-items:center}.check input {width:auto}
+.call {display:grid;grid-template-columns:1fr 1.25fr auto;align-items:end;gap:.65rem;margin:.6rem 0}
+details {margin-top:1.2rem} summary {cursor:pointer;font-weight:600}pre {overflow:auto;background:white;padding:1rem}
+[role=alert] {color:#982f21}@media(max-width:720px){.layout,.call{grid-template-columns:1fr}.layout{padding:1rem}}
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-}

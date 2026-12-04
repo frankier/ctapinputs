@@ -10,3 +10,8 @@ jobs:
       - run: uv sync --locked --extra importer
       - run: uv run ruff check && uv run ty check
       - run: uv run pytest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test && npm run build
+        working-directory: ctap-samplecode-generation

@@ -24,7 +24,10 @@ def write_json(path, value):
 
 def scale(eeg, cfg, args):
     cfg["calls"] = cfg.get("calls", 0) + 1
-    return {"samples": [sample * args["factor"] for sample in eeg["samples"]]}, cfg
+    samples = eeg["samples"]
+    if isinstance(samples, dict) and samples.get("$type") == "array":
+        samples = samples["data"]
+    return {"samples": [sample * args["factor"] for sample in samples]}, cfg
 
 
 OPERATIONS = {"ctapinputs:scale": scale}

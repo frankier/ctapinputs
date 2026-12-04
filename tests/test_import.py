@@ -81,3 +81,38 @@ def test_downloaded_jobs(name, tmp_path):
             r["source"]["kind"] == "external" for r in resumed["plan"]["instances"]
         )
     assert resolve(job)["plan"] == job["plan"]
+
+
+def test_editor_and_octave_bind_equivalent_calls(tmp_path):
+    import json
+    import subprocess
+
+    from ctapinputs.executor import execute, scale
+
+    for name in ("A", "B"):
+        (tmp_path / f"{name}.set").touch()
+    imported = import_job(JOBS / "runctap_fixture.m", {"proj_root": str(tmp_path)})
+    editor = JOBS.parents[1] / "ctap-samplecode-generation"
+    script = """import {example, makeDesign} from './src/design.js';
+      const form = example();
+      for (const s of form.pipes[0].linearSettings) s.funcsSettings[0].funcName = 'CTAP_scale';
+      console.log(JSON.stringify(makeDesign(form)));"""
+    authored = json.loads(
+        subprocess.check_output(
+            ["node", "--input-type=module", "-e", script], cwd=editor
+        )
+    )
+
+    def coordinates(doc):
+        return [
+            (s["id"], s["qcSet"], c["operation"], c["funAtSet"], c["args"])
+            for s in resolve(doc)["plan"]["instances"][0]["stepSets"]
+            for c in s["calls"]
+        ]
+
+    assert coordinates(authored) == coordinates(imported)
+    for name, doc in [("authored", authored), ("imported", imported)]:
+        results = execute(doc, tmp_path / name, {"ctap:CTAP_scale": scale})
+        assert len(results["steps"]) == 4
+        out = json.loads(Path(results["steps"][-1]["checkpoint"]).read_text())
+        assert out["samples"][0] == 12
