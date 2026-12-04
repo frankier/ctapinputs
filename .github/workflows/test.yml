@@ -9,9 +9,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends octave
       - run: uv sync --locked --extra importer
       - run: uv run ruff check && uv run ty check
-      - run: uv run pytest
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: uv run pytest
       - run: npm ci && npm test && npm run build
         working-directory: ctap-samplecode-generation

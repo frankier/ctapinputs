@@ -96,9 +96,20 @@ def execute(document, directory, operations=None, *, external=None):
                         "set": step["qcSet"],
                         "funAtSet": call["funAtSet"],
                     }
-                    eeg, cfg = operations[call["operation"]](
-                        eeg, cfg, deepcopy(call["args"])
-                    )
+                    try:
+                        eeg, changes = operations[call["operation"]](
+                            eeg, cfg, deepcopy(call["args"])
+                        )
+                        cfg.update(changes)
+                    except Exception as exc:
+                        row.update(
+                            status="failed", failedCall=call["id"], error=str(exc)
+                        )
+                        write_json(
+                            Path(directory) / "ctap-run.json",
+                            {"designDigest": plan["designDigest"], "steps": results},
+                        )
+                        raise
                     row["calls"].append(call["id"])
                 row["status"] = "completed"
                 if step["save"]:

@@ -8,6 +8,12 @@ function out = ctapi_encode(x)
   elseif ischar(x) && (rows(x) == 1 || isequal(size(x),[0 0]))
     out = x;
   elseif isstruct(x) && isscalar(x)
+    if isfield(x,'$type')
+      keys = fieldnames(x)';
+      values = cellfun(@(k) ctapi_encode(x.(k)),keys,'UniformOutput',false);
+      out = struct('$type','record','keys',{keys},'values',{values});
+      return;
+    endif
     out = struct();
     for key = fieldnames(x)'
       out.(key{1}) = ctapi_encode(x.(key{1}));

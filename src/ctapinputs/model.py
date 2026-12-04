@@ -7,6 +7,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+from .values import bind
+
 SCHEMA = json.loads(Path(__file__).with_name("schema.json").read_text())
 PROFILE = "ctap-e3b391b/v1"
 
@@ -43,7 +45,8 @@ def callbacks(value):
 
 def resolve(document):
     Draft202012Validator(SCHEMA).validate(document)
-    design = document["design"]
+    original = document["design"]
+    design = bind(original, original.get("roots", {}))
     defs = index(design["pipelines"])
     instances = index(design["instances"])
     cases = index(design["measurements"].get("measurement", []), "casename")
@@ -52,8 +55,11 @@ def resolve(document):
         or set(design["cases"]) - cases.keys()
     ):
         raise ValueError("duplicate or unknown selected measurement")
+    for pipe in defs.values():
+        for step in index(pipe["stepSets"]).values():
+            index(step["calls"])
     runs = []
-    requirements = set()
+    requirements = {p["operation"] for p in design.get("postprocess", [])}
     seen = set()
     for name, spec in instances.items():
         pipe = defs[spec["pipeline"]]
@@ -86,6 +92,10 @@ def resolve(document):
                     else {"kind": "external", "srcID": src}
                 )
             if step["id"] in selected:
+                if ordinal > 1 and checkpoint["kind"] == "raw":
+                    raise ValueError(
+                        f"{name}/{step['id']}: no preceding saved checkpoint"
+                    )
                 calls = []
                 for pos, call in enumerate(step["calls"], 1):
                     requirements.add(call["operation"])
@@ -117,7 +127,7 @@ def resolve(document):
         )
     plan = {
         "profile": PROFILE,
-        "designDigest": digest(design),
+        "designDigest": digest(original),
         "instances": runs,
         "requirements": sorted(requirements),
         "cases": design["cases"],

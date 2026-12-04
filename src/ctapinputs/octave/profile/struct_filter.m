@@ -71,6 +71,7 @@ if n_ff >= 1
 
     select = false(dlen, n_ff); %temporary storage of filtering results
     for i = 1:n_ff 
+        if isempty(Filt.(ffnames{i})), continue; end
         if iscell(Filt.(ffnames{i})) && all(cellfun(@isnumeric,Filt.(ffnames{i})))
             Filt.(ffnames{i}) = cell2mat(Filt.(ffnames{i}));
         end

@@ -26,7 +26,7 @@ export default function App() {
       <details><summary>Dataset and configuration</summary><Field area label="Measurement configuration (JSON)" value={form.measurements} onChange={v=>edit(f=>f.measurements=v)}/>
         <Field area label="Shared configuration (JSON)" value={form.config} onChange={v=>edit(f=>f.config=v)}/></details></aside>
     <section><Field label="Pipeline ID" value={pipe.pipeSegmentID} onChange={v=>modify(p=>p.pipeSegmentID=v)}/>
-    {active>0 && <fieldset><legend>Input checkpoints</legend><p>Select one checkpoint per execution, or leave empty for raw measurements.</p>
+    {active>0 && <fieldset><legend>Input checkpoints</legend>{pipe.sources.length>0 && <button onClick={()=>modify(p=>p.sources=[])}>Clear sources</button>}<p>Select one checkpoint per execution, or leave empty for raw measurements.</p>
     {form.pipes.slice(0,active).flatMap(p=>p.linearSettings.filter(s=>s.save).map(s=>{
       const matches=r=>r.pipeline===p.pipeSegmentID && r.step===s.stepID;
       return <label key={s.uid} className="check"><input type="checkbox" checked={pipe.sources.some(matches)}

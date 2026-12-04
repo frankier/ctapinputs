@@ -10,7 +10,7 @@ function data = ctapi_invoke(entry,args,mode)
     req = jsondecode(args);
     kv = {};
     for key = fieldnames(req)'
-      kv(end+1:end+2) = {key{1}, req.(key{1})};
+      kv(end+1:end+2) = {key{1}, ctapi_arg(req.(key{1}))};
     endfor
     feval(name,kv{:});
   endif

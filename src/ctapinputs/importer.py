@@ -11,6 +11,7 @@ from collections import Counter
 from pathlib import Path
 
 from .model import PROFILE, resolve
+from .values import portable
 
 
 def elements(value):
@@ -24,7 +25,7 @@ def step_sets(raw, cfg):
     complete = Counter()
     result = []
     selected = elements(cfg["pipe"]["runSets"])
-    for step in elements(raw["cfg"]["pipe"]["stepSets"]):
+    for step in elements(cfg["pipe"]["stepSets"]):
         calls = []
         for pos, fun in enumerate(elements(step["funH"]), 1):
             name = fun["id"]
@@ -44,7 +45,7 @@ def step_sets(raw, cfg):
         save = step.get("save", True)
         s = {
             "id": step["id"],
-            "save": save if isinstance(save, bool) else True,
+            "save": bool(save) if isinstance(save, (bool, float, int)) else True,
             "calls": calls,
         }
         if isinstance(step.get("srcID"), str):
@@ -92,7 +93,12 @@ def import_job(entry, args=None, *, paths=(), mode="function", scratch=None):
 def compile_capture(captures, entry, args):
     definitions = {}
     instances = []
-    roots = {}
+    roots = {
+        "resources": str(Path(__file__).with_name("octave") / "profile"),
+        "job": str(entry.parent),
+    }
+    if args.get("proj_root"):
+        roots["project"] = str(Path(args["proj_root"]).resolve())
     post = []
     measurements, selected_cases, previous_root = {}, [], None
     for record in captures:
@@ -111,7 +117,18 @@ def compile_capture(captures, entry, args):
             key = name
         definitions[key] = {"id": key, "stepSets": sets}
         selected = elements(pipe["runSets"])
-        config = {k: v for k, v in cfg.items() if k not in ("ctap", "MC", "pipe")}
+        config = {k: v for k, v in cfg.items() if k not in ("MC", "pipe")}
+        configured_keys = {
+            call["operation"]
+            .split(":", 1)[1]
+            .removeprefix("CTAP_")
+            .removeprefix("ctapeeg_")
+            for step in sets
+            for call in step["calls"]
+        }
+        config["ctap"] = {
+            k: v for k, v in cfg["ctap"].items() if k not in configured_keys
+        }
         config["pipe"] = {
             k: v
             for k, v in pipe.items()
@@ -138,12 +155,22 @@ def compile_capture(captures, entry, args):
                     }
         instances.append(instance)
         roots["tapped"] = str(tapped)
+        if dirs.get("projectRoot"):
+            roots["project"] = dirs["projectRoot"]
+        if dirs.get("dataRoot"):
+            roots["data"] = dirs["dataRoot"]
         if "pipe_src" in cfg and "export" in cfg:
             post.append(
                 {
                     "instanceId": name,
                     "operation": "ctap:export_features_CTAP",
-                    "args": cfg["export"],
+                    "args": {
+                        "database": cfg["id"] + "_db",
+                        "features": ["bandpowers", "PSDindices"],
+                        "debug": record["options"]["debug"],
+                        "overwrite": cfg["export"]["ovw"],
+                        "srcFilt": cfg["export"]["featureSavePoints"],
+                    },
                 }
             )
         mc = {k: elements(v) for k, v in cfg["MC"].items()}
@@ -158,9 +185,13 @@ def compile_capture(captures, entry, args):
         "instances": instances,
         "measurements": measurements,
         "cases": selected_cases,
-        "roots": roots,
         "recipe": captures[0]["recipe"],
         "postprocess": post,
+    }
+    bindings = roots
+    design = {
+        **portable(design, bindings),
+        "roots": {key: str(Path(value).resolve()) for key, value in bindings.items()},
     }
     return resolve(
         {
@@ -171,6 +202,10 @@ def compile_capture(captures, entry, args):
                 "entry": entry.name,
                 "sha256": hashlib.sha256(entry.read_bytes()).hexdigest(),
                 "arguments": args,
+                "sources": {
+                    p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in sorted(entry.parent.glob("*.m"))
+                },
                 "profile": PROFILE,
             },
         }

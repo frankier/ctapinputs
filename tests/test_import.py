@@ -116,3 +116,49 @@ def test_editor_and_octave_bind_equivalent_calls(tmp_path):
         assert len(results["steps"]) == 4
         out = json.loads(Path(results["steps"][-1]["checkpoint"]).read_text())
         assert out["samples"][0] == 12
+
+
+def test_branch_workbook_and_resume(tmp_path):
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    subject = book.active
+    assert subject is not None
+    subject.title = "subject"
+    subject.append(["subject", "subjectnr"])
+    subject.append(["participant", 1])
+    sheet = book.create_sheet("measurement")
+    sheet.append(
+        [
+            "subject",
+            "session",
+            "measurement",
+            "casename",
+            "physiodata",
+            "measurementlog",
+        ]
+    )
+    sheet.append(["participant", 1, "session", "case", "record.easy", "NA"])
+    book.create_sheet("events_example")
+    book.save(tmp_path / "mc.xlsx")
+    (tmp_path / "raw").mkdir()
+    (tmp_path / "raw" / "record.easy").touch()
+    args = {"proj_root": str(tmp_path)}
+    entry = JOBS / "runctap_branches.m"
+    full = import_job(entry, args)["plan"]
+    assert full["measurements"]["measurement"][0]["physiodata"] == str(
+        tmp_path / "raw" / "record.easy"
+    )
+    assert set(full["measurements"]) == {"subject", "measurement"}
+    assert [r["analysisRoot"] for r in full["instances"]] == [
+        "a/tppd",
+        "b/tppd",
+        "a/child/tppd",
+        "b/child/tppd",
+    ]
+    assert [r["stepSets"][0]["qcSet"] for r in full["instances"]] == [1, 2, 3, 3]
+    partial = import_job(entry, {**args, "runps": 3})["plan"]
+    assert [r["source"]["kind"] for r in partial["instances"]] == [
+        "external",
+        "external",
+    ]

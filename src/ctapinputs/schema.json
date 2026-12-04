@@ -12,7 +12,7 @@
       "$ref": "#/$defs/design"
     },
     "plan": {
-      "type": "object"
+      "$ref": "#/$defs/plan"
     },
     "provenance": {
       "type": "object"
@@ -115,7 +115,7 @@
           "minLength": 1
         },
         "source": {
-          "type": "object"
+          "$ref": "#/$defs/source"
         },
         "selected": {
           "type": "array",
@@ -158,7 +158,27 @@
           }
         },
         "measurements": {
-          "type": "object"
+          "type": "object",
+          "properties": {
+            "measurement": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "casename": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "casename"
+                ]
+              }
+            }
+          },
+          "required": [
+            "measurement"
+          ]
         },
         "cases": {
           "type": "array",
@@ -190,6 +210,252 @@
         "cases"
       ],
       "additionalProperties": false
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "raw"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "checkpoint"
+            },
+            "instanceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stepSetId": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "instanceId",
+            "stepSetId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "external"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "path"
+              ]
+            },
+            {
+              "required": [
+                "srcID"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "planCall": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "type": "object"
+        },
+        "funAtSet": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "args",
+        "funAtSet"
+      ]
+    },
+    "planSet": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "save": {
+          "type": "boolean"
+        },
+        "srcID": {
+          "type": "string"
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planCall"
+          }
+        },
+        "input": {
+          "$ref": "#/$defs/source"
+        },
+        "qcSet": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "save",
+        "calls",
+        "input",
+        "qcSet"
+      ]
+    },
+    "planInstance": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pipeline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analysisRoot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "selected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "setOffset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "config": {
+          "type": "object"
+        },
+        "options": {
+          "type": "object"
+        },
+        "stepSets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planSet"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "pipeline",
+        "analysisRoot",
+        "stepSets",
+        "config",
+        "options"
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "designDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planInstance"
+          }
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "measurements": {
+          "type": "object",
+          "properties": {
+            "measurement": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "casename": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "casename"
+                ]
+              }
+            }
+          },
+          "required": [
+            "measurement"
+          ]
+        },
+        "roots": {
+          "type": "object"
+        },
+        "postprocess": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "profile",
+        "designDigest",
+        "instances",
+        "cases",
+        "requirements",
+        "measurements",
+        "roots",
+        "postprocess"
+      ]
     }
   }
 }

@@ -78,3 +78,27 @@ def test_stale_plan():
     doc["design"]["cases"].pop()
     with pytest.raises(ValueError, match="stale"):
         checked_plan(doc)
+
+
+def test_rebind_paths_and_reject_invalid_array_shape(tmp_path):
+    doc = design()
+    doc["design"]["roots"] = {"data": str(tmp_path)}
+    args = doc["design"]["pipelines"][0]["stepSets"][0]["calls"][0]["args"]
+    args["source"] = {"$type": "path", "root": "data", "path": "raw/record.bdf"}
+    resolved = resolve(doc)["plan"]["instances"][0]["stepSets"][0]["calls"][0]
+    assert resolved["args"]["source"] == str(tmp_path / "raw/record.bdf")
+    args["limits"] = {"$type": "array", "dtype": "double", "shape": [2, 1], "data": [1]}
+    with pytest.raises(ValueError, match="shape"):
+        resolve(doc)
+
+
+def test_failed_plugin_records_call(tmp_path):
+    doc = design()
+
+    def fail(eeg, cfg, args):
+        raise RuntimeError("invalid input")
+
+    with pytest.raises(RuntimeError, match="invalid input"):
+        execute(doc, tmp_path, {"ctapinputs:scale": fail})
+    record = json.loads((tmp_path / "ctap-run.json").read_text())
+    assert record["steps"][0]["failedCall"] == "one"

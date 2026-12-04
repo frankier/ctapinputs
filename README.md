@@ -1,0 +1,56 @@
+# CTAP inputs
+
+Import a trusted MATLAB/Octave CTAP job, author a design in the browser, or consume a resolved job from Python. The bundled compatibility profile tracks CTAP revision `e3b391b`. Octave is needed only for importing an M-file.
+
+## Import and inspect
+
+Install GNU Octave and run the following from the repository. The public test job only reads filenames, so two empty files are enough to exercise its measurement discovery.
+
+```bash
+uv sync --locked --extra importer
+mkdir -p ~/.scratch/ctapinputs-demo/input
+touch ~/.scratch/ctapinputs-demo/input/A.set ~/.scratch/ctapinputs-demo/input/B.set
+uv run ctapinputs import tests/jobs/runctap_fixture.m \
+  --args "{\"proj_root\":\"$HOME/.scratch/ctapinputs-demo/input\"}" \
+  -o ~/.scratch/ctapinputs-demo/ctap-job.json
+uv run ctapinputs validate ~/.scratch/ctapinputs-demo/ctap-job.json
+uv run ctapinputs inspect ~/.scratch/ctapinputs-demo/ctap-job.json
+```
+
+Pass project helpers using repeatable `--path` options. Use `--script` for script entry points. JSON number arrays are passed as row vectors. For heterogeneous MATLAB cells, use an explicit value such as `{"$type":"cell","shape":[1,2],"data":[1,2]}`. The entry point executes as code with the importing user's permissions. The shipped adapter omits processing, directory creation, logging and export side effects from the intercepted CTAP calls. It uses a private working directory under `~/.scratch`. Use a read-only mount for input datasets when running third-party project code.
+
+For the supplied downloads, pass the directory **above** `vigilance` to `runctap_VIGI` and the `tacseeg` directory itself to `runctap_branch_Test`. PSICAT expects a directory named `psicat`. On a case-sensitive filesystem create a lowercase symlink under a scratch project root and pass that root to the entry point. The importer resolves root symlinks for the resulting manifest.
+
+## Produce and consume JSON
+
+The copied [graphical editor](ctap-samplecode-generation/README.md) emits design-only documents. Resolve a download and exercise its default two-measurement example with Python alone.
+
+```bash
+uv run ctapinputs resolve ctap-job.design.json -o ctap-job.json
+uv run ctapinputs run ctap-job.json --directory demo-output
+```
+
+Use `--root NAME=PATH` on `resolve` to relocate an imported design. Inspect the root names in `design.roots`. When several roots move together, provide each new binding. A resolved manifest named `ctap-job.json` in the TAPPED directory can be read by CTAPdash. Its analysis-root-relative instance paths identify the source viewed in the dashboard.
+
+## v1 contract
+
+The [JSON Schema](src/ctapinputs/schema.json) defines the common document and structural validation. `resolve()` checks IDs, checkpoint sources, selected cases, array shapes and references. `checked_plan()` also detects changes to either a frozen plan or its design.
+
+- The design contains ordered pipeline definitions and instances. Every call has an ID local to its set, an operation and a parameter object. Selectors identify sets and measurements by ID. Definition order determines execution order. Multiple instances may reference the same definition.
+- The resolved plan binds paths and arguments, records one-based CTAP set/function coordinates, and includes a SHA-256 digest of the canonicalized design. Inputs identify raw measurements, an earlier checkpoint, or an external source. An unsaved set can still export artifacts. Runner options and arbitrary job configuration accompany their instance.
+- The acquisition recipe records the source and MATLAB name/value arguments. The complete measurement configuration and selected case list are frozen separately. Re-import the M-file to rediscover files or run a different conditional configuration. The workbook adapter reads the named subject, measurement, blocks and events sheets. SQLite reads CTAP's mc, subject, blocks and events tables.
+- A plain JSON string represents text and a finite number represents a double. Explicit typed arrays retain MATLAB class, shape and column-major element order. Integer elements use decimal strings. Non-finite elements use named strings. Cells and struct arrays retain shape, complex values have real and imaginary parts, and function handles carry their symbol and available source location. Objects with a literal reserved type field are wrapped as records. Unsupported closures or parameter classes stop import with a diagnostic.
+- Function defaults that depend on EEG are supplied by the backend at execution time. The [core catalogue](src/ctapinputs/catalog.json) records wrapper source hashes and calling conventions. Named external callbacks such as PSICAT's loadCENTevents require a backend implementation. The inspector reports missing implementations, their call locations and missing selected measurement files. A structurally valid manifest can have unresolved dependencies.
+- The reference executor accepts a registry of Python functions with signature `(eeg, cfg, args) -> (eeg, changed_cfg_fields)`. It applies returned fields to the working configuration, isolated per case. Its bundled scale operation covers the runnable editor example. Checkpoints and run records are JSON under the specified output directory. A skipped upstream set can be resumed from its existing checkpoint. Supply an external checkpoint loader through the Python API where needed. Production CTAP/EEGLAB algorithms belong to the separate Python port.
+
+## Compatibility and verification
+
+| Surface | Coverage in this version |
+| --- | --- |
+| Linear looper, auto-configuration | Executes project configuration in Octave, normalizes with the pinned CTAP algorithm, captures full call definitions and selected bindings, runner options, paths, channel configuration, and callbacks. |
+| Brancher | Expands source-specific instances, runPipes and per-pipe runSets, upstream checkpoint paths and cumulative set numbering. Records conditional feature exports. |
+| Measurements | Directory, wildcard, XLSX and SQLite sources, selection filters, extra columns and CTAP path repair. Legacy binary XLS needs a separate reader. |
+| Wrappers and project functions | Captured by symbolic name, with parameters and versioned CTAP context. Python execution is backend-dependent. |
+| HYDRA search, standalone sweeper/post-processing dispatch and arbitrary toolbox classes | Additional adapters and runtime implementations are needed. |
+
+`uv run pytest` includes small public Octave jobs for argument binding, workbook selection and branching, Python checkpoint/resume tests, and an independent editor-to-Python comparison. When the local download directory is present the suite also imports the three original jobs and checks their selected calls. CI runs pytest, ty, Ruff, JavaScript tests and the editor build. The downloads and locally exported study manifests are excluded from Git.
