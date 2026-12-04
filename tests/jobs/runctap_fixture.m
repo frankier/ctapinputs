@@ -5,6 +5,9 @@ function runctap_fixture(varargin)
   Cfg.env.paths.ctapRoot=fullfile(p.Results.proj_root,'out');
   Cfg.env.paths.dataRoot=p.Results.proj_root;
   Cfg.eeg.reference={'asis'};
+  Cfg.custom.callback=@any;
+  Cfg.custom.nested={[], {uint64(2)^uint64(60), [NaN; Inf; -Inf]}};
+  Cfg.custom.matrix=[1 2; 3 4];
   Cfg.pipe.stepSets(1)=struct('id','prepare','funH',{{@CTAP_scale}});
   Cfg.pipe.stepSets(2)=struct('id','finish','funH',{{@CTAP_scale}});
   Cfg.pipe.runSets=p.Results.step_sets;

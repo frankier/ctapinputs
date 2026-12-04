@@ -17,7 +17,7 @@ uv run ctapinputs validate ~/.scratch/ctapinputs-demo/ctap-job.json
 uv run ctapinputs inspect ~/.scratch/ctapinputs-demo/ctap-job.json
 ```
 
-Pass project helpers using repeatable `--path` options. Use `--script` for script entry points. JSON number arrays are passed as row vectors. For heterogeneous MATLAB cells, use an explicit value such as `{"$type":"cell","shape":[1,2],"data":[1,2]}`. The entry point executes as code with the importing user's permissions. The shipped adapter omits processing, directory creation, logging and export side effects from the intercepted CTAP calls. It uses a private working directory under `~/.scratch`. Use a read-only mount for input datasets when running third-party project code.
+Pass project helpers using repeatable `--path` options. Use `--script` for script entry points. JSON number arrays are passed as row vectors. For heterogeneous MATLAB cells, use an explicit value such as `{"$type":"cell","shape":[1,2],"data":[1,2]}`. The entry point executes as code with the importing user's permissions. The shipped adapter omits processing, directory creation, logging and export side effects from the intercepted CTAP calls. It uses a private working directory under `~/.scratch`. On Linux, pass `--read-only` to mount the host filesystem read-only with bubblewrap and give the worker write access to its scratch directory.
 
 For the supplied downloads, pass the directory **above** `vigilance` to `runctap_VIGI` and the `tacseeg` directory itself to `runctap_branch_Test`. PSICAT expects a directory named `psicat`. On a case-sensitive filesystem create a lowercase symlink under a scratch project root and pass that root to the entry point. The importer resolves root symlinks for the resulting manifest.
 

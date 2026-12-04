@@ -32,6 +32,11 @@ def main():
                 help="extra Octave helper directory",
             )
             cmd.add_argument("--script", action="store_true")
+            cmd.add_argument(
+                "--read-only",
+                action="store_true",
+                help="Mount inputs read-only with Linux bubblewrap",
+            )
         if name == "run":
             cmd.add_argument("--directory", type=Path, required=True)
     args = parser.parse_args()
@@ -42,6 +47,7 @@ def main():
             args.input,
             json.loads(args.args),
             paths=args.path,
+            read_only=args.read_only,
             mode="script" if args.script else "function",
         )
         write_json(args.output, document)

@@ -20,6 +20,19 @@ def test_repeated_call_binding(tmp_path):
         JOBS / "runctap_fixture.m", {"proj_root": str(tmp_path), "step_sets": 2}
     )
     run = job["plan"]["instances"][0]
+    values = run["config"]["custom"]
+    assert values["callback"]["id"] == "any"
+    assert values["matrix"] == {
+        "$type": "array",
+        "dtype": "double",
+        "shape": [2, 2],
+        "data": [1, 3, 2, 4],
+    }
+    empty, nested = values["nested"]["data"]
+    assert empty["shape"] == [0, 0]
+    large, special = nested["data"]
+    assert large["data"] == [str(2**60)]
+    assert special["shape"] == [3, 1] and special["data"] == ["NaN", "Inf", "-Inf"]
     assert len(job["plan"]["cases"]) == 2
     assert [s["calls"][0]["args"] for s in run["stepSets"]] == [{"factor": 3}]
     assert run["stepSets"][0]["input"]["stepSetId"] == "prepare"

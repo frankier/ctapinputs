@@ -2,6 +2,7 @@
 
 import json
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 from oct2py import octave
@@ -16,7 +17,14 @@ def main():
         data = octave.feval(
             "ctapi_invoke", job["entry"], json.dumps(job["args"]), job["mode"]
         )
-        Path(job["output"]).write_text(str(data))
+        runtime = {
+            "octave": str(octave.feval("version")),
+            "oct2py": version("oct2py"),
+            "ctapinputs": version("ctapinputs"),
+        }
+        Path(job["output"]).write_text(
+            json.dumps({"runs": json.loads(str(data)), "runtime": runtime})
+        )
     finally:
         octave.exit()
 

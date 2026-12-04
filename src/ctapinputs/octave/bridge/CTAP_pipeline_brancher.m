@@ -26,6 +26,7 @@ function CTAP_pipeline_brancher(Cfg,pipes,varargin)
     Cfg.HYDRA.ctapArgs.(sprintf('a%d',i)) = args;
     Cfg.HYDRA.currentp = i;
     base.HYDRA = Cfg.HYDRA;
+    if !iscell(base.srcid), base.srcid = {base.srcid}; endif
     Cfg.pipe.totalSets += numel(base.pipe.runSets);
     for k = base.pipe_src{i,2}
       if !isnan(k) && (isempty(base.srcid{k}) || any(isnan(base.srcid{k}))), continue; endif

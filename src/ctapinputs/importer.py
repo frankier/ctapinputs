@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -54,7 +55,9 @@ def step_sets(raw, cfg):
     return result
 
 
-def import_job(entry, args=None, *, paths=(), mode="function", scratch=None):
+def import_job(
+    entry, args=None, *, paths=(), mode="function", scratch=None, read_only=False
+):
     entry = Path(entry).resolve(strict=True)
     args = args or {}
     scratch = Path(scratch or Path.home() / ".scratch")
@@ -78,16 +81,50 @@ def import_job(entry, args=None, *, paths=(), mode="function", scratch=None):
                 [sys.executable, "-m", "ctapinputs.metadata"]
             ),
         }
+        command = [sys.executable, "-m", "ctapinputs.worker"]
+        if read_only:
+            bwrap = shutil.which("bwrap")
+            if bwrap is None:
+                raise RuntimeError("Read-only imports require bubblewrap on Linux")
+            command = [
+                bwrap,
+                "--die-with-parent",
+                "--ro-bind",
+                "/",
+                "/",
+                "--dev",
+                "/dev",
+                "--proc",
+                "/proc",
+                "--bind",
+                directory,
+                directory,
+                "--chdir",
+                directory,
+                *command,
+            ]
+            if not any(
+                env.get(k) for k in ("OCT2PY_EXECUTABLE", "OCTAVE_EXECUTABLE", "OCTAVE")
+            ):
+                env["OCT2PY_EXECUTABLE"] = shutil.which("octave-cli") or "octave"
+            env.update(
+                XDG_CACHE_HOME=directory,
+                IPYTHONDIR=directory,
+                MPLCONFIGDIR=directory,
+                OCTAVE_HISTFILE=os.devnull,
+            )
         subprocess.run(
-            [sys.executable, "-m", "ctapinputs.worker"],
+            command,
             cwd=directory,
             env=env,
             input=json.dumps(request),
             text=True,
             check=True,
         )
-        captures = json.loads(output.read_text())
-    return compile_capture(captures, entry, args)
+        capture = json.loads(output.read_text())
+    job = compile_capture(capture["runs"], entry, args)
+    job["provenance"]["runtime"] = capture["runtime"]
+    return job
 
 
 def compile_capture(captures, entry, args):
