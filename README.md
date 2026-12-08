@@ -11,11 +11,13 @@ uv sync --locked --extra importer
 mkdir -p ~/.scratch/ctapinputs-demo/input
 touch ~/.scratch/ctapinputs-demo/input/A.set ~/.scratch/ctapinputs-demo/input/B.set
 uv run ctapinputs import tests/jobs/runctap_fixture.m \
-  --args "{\"proj_root\":\"$HOME/.scratch/ctapinputs-demo/input\"}" \
+  --arg-proj_root "$HOME/.scratch/ctapinputs-demo/input" \
   -o ~/.scratch/ctapinputs-demo/ctap-job.json
 uv run ctapinputs validate ~/.scratch/ctapinputs-demo/ctap-job.json
 uv run ctapinputs inspect ~/.scratch/ctapinputs-demo/ctap-job.json
 ```
+
+Use `--arg-NAME VALUE` for string arguments and `--args` for a JSON object with typed values. You can combine them, for example `--args '{"runps":3}' --arg-proj_root "$PWD/download/tacseeg"`. A string flag overrides the same key in the JSON object regardless of option order.
 
 Pass project helpers using repeatable `--path` options. Use `--script` for script entry points. JSON number arrays are passed as row vectors. For heterogeneous MATLAB cells, use an explicit value such as `{"$type":"cell","shape":[1,2],"data":[1,2]}`. The entry point executes as code with the importing user's permissions. The shipped adapter omits processing, directory creation, logging and export side effects from the intercepted CTAP calls. It uses a private working directory under `~/.scratch`. On Linux, pass `--read-only` to mount the host filesystem read-only with bubblewrap and give the worker write access to its scratch directory.
 

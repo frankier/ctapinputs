@@ -1,5 +1,6 @@
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from .executor import OPERATIONS, execute, write_json
@@ -7,7 +8,9 @@ from .model import checked_plan, resolve
 from .values import requirement_locations, runtime_files
 
 
-def main():
+def main(argv: list[str] | None = None):
+    if argv is None:
+        argv = sys.argv[1:]
     parser = argparse.ArgumentParser(
         description="Import, resolve and inspect CTAP job manifests"
     )
@@ -20,6 +23,17 @@ def main():
         if name == "resolve":
             cmd.add_argument("--root", action="append", default=[], metavar="NAME=PATH")
         if name == "import":
+            cmd.epilog = "Use --arg-NAME VALUE for a string argument. It overrides the same key in --args."
+            # Register the job-specific flags so argparse handles their values and errors.
+            flags = set()
+            for token in argv:
+                if token == "--":
+                    break
+                option = token.partition("=")[0]
+                if option.startswith("--arg-") and option != "--arg-":
+                    flags.add(option)
+            for option in sorted(flags):
+                cmd.add_argument(option, dest=option, help=argparse.SUPPRESS)
             cmd.add_argument(
                 "--args",
                 default="{}",
@@ -39,13 +53,24 @@ def main():
             )
         if name == "run":
             cmd.add_argument("--directory", type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.command == "import":
         from .importer import import_job
 
+        try:
+            job_args = json.loads(args.args)
+        except json.JSONDecodeError as exc:
+            parser.error(f"--args requires a JSON object: {exc.msg}")
+        if not isinstance(job_args, dict):
+            parser.error("--args requires a JSON object")
+        job_args.update(
+            (key.removeprefix("--arg-"), value)
+            for key, value in vars(args).items()
+            if key.startswith("--arg-") and value is not None
+        )
         document = import_job(
             args.input,
-            json.loads(args.args),
+            job_args,
             paths=args.path,
             read_only=args.read_only,
             mode="script" if args.script else "function",
