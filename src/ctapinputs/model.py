@@ -7,6 +7,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+from .operations import canonical_operation
 from .values import bind
 
 SCHEMA = json.loads(Path(__file__).with_name("schema.json").read_text())
@@ -43,8 +44,7 @@ def callbacks(value):
             yield from callbacks(item)
 
 
-def resolve(document):
-    Draft202012Validator(SCHEMA).validate(document)
+def _resolve(document):
     original = document["design"]
     design = bind(original, original.get("roots", {}))
     defs = index(design["pipelines"])
@@ -138,8 +138,34 @@ def resolve(document):
     return {**document, "plan": deepcopy(plan)}
 
 
+def _operations(design):
+    yield from design.get("postprocess", [])
+    for pipeline in design["pipelines"]:
+        for step in pipeline["stepSets"]:
+            yield from step["calls"]
+
+
+def resolve(document):
+    Draft202012Validator(SCHEMA).validate(document)
+    if any(
+        call["operation"].startswith("ctap:CTAP_")
+        for call in _operations(document["design"])
+    ):
+        design = deepcopy(document["design"])
+        for call in _operations(design):
+            call["operation"] = canonical_operation(call["operation"])
+        document = {**document, "design": design}
+    return _resolve(document)
+
+
 def checked_plan(document):
-    expected = resolve(document)["plan"]
-    if "plan" in document and document["plan"] != expected:
-        raise ValueError("stale or modified execution plan")
-    return expected
+    result = resolve(document)
+    if "plan" not in document or document["plan"] == result["plan"]:
+        return result["plan"]
+    # Verify a legacy freeze against its original design and digest before migration.
+    if (
+        result["design"] is not document["design"]
+        and document["plan"] == _resolve(document)["plan"]
+    ):
+        return result["plan"]
+    raise ValueError("stale or modified execution plan")

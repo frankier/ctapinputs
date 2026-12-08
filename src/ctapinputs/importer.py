@@ -12,6 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 from .model import PROFILE, resolve
+from .operations import operation_for_function
 from .values import portable
 
 
@@ -41,7 +42,11 @@ def step_sets(raw, cfg):
             if args == {key + "_user_params": 0}:
                 args = {}
             calls.append(
-                {"id": f"{step['id']}.{pos}", "operation": "ctap:" + name, "args": args}
+                {
+                    "id": f"{step['id']}.{pos}",
+                    "operation": operation_for_function(name),
+                    "args": args,
+                }
             )
         save = step.get("save", True)
         s = {
@@ -156,10 +161,7 @@ def compile_capture(captures, entry, args):
         selected = elements(pipe["runSets"])
         config = {k: v for k, v in cfg.items() if k not in ("MC", "pipe")}
         configured_keys = {
-            call["operation"]
-            .split(":", 1)[1]
-            .removeprefix("CTAP_")
-            .removeprefix("ctapeeg_")
+            call["operation"].split(":", 1)[1].removeprefix("ctapeeg_")
             for step in sets
             for call in step["calls"]
         }

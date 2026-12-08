@@ -7,6 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from .model import checked_plan, digest, index
+from .operations import canonical_operation
 
 
 def write_json(path, value):
@@ -35,7 +36,11 @@ OPERATIONS = {"ctapinputs:scale": scale}
 
 def execute(document, directory, operations=None, *, external=None):
     plan = checked_plan(document)
-    operations = OPERATIONS if operations is None else operations
+    operations = (
+        OPERATIONS
+        if operations is None
+        else {canonical_operation(key): fn for key, fn in operations.items()}
+    )
     missing = set(plan["requirements"]) - operations.keys()
     if missing:
         raise ValueError(

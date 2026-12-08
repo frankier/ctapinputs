@@ -1,220 +1,220 @@
 {
-  "ctap:CTAP_blink2event": {
+  "ctap:blink2event": {
     "source": "src/core/CTAP_blink2event.m",
     "sha256": "36fd41d36042131e032b8abfa98b4aac1da9e3968478ad408211e4db71d6ff4d",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_calc_rt": {
+  "ctap:calc_rt": {
     "source": "src/core/CTAP_calc_rt.m",
     "sha256": "485ac1c81fba921d2907de87515ba8dbaa091a6a7faba5553942a7ec3d6c7e34",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_check_file_loadable": {
+  "ctap:check_file_loadable": {
     "source": "src/core/CTAP_check_file_loadable.m",
     "sha256": "b203f02737793d3f0138715cb231bf0497c9ab5838c0068b37b383db9a92718c",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_clear_results": {
+  "ctap:clear_results": {
     "source": "src/core/CTAP_clear_results.m",
     "sha256": "38c13d40ca79dd7cf816888c4842d0bb28fbbfb8141f2ed421a5e97ac058e554",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_clock_start": {
+  "ctap:clock_start": {
     "source": "src/core/CTAP_clock_start.m",
     "sha256": "e0fe00a71db1f32812384b89f89b888adc8e7d48aee9fbd98451c1c26283fb34",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_clock_stop": {
+  "ctap:clock_stop": {
     "source": "src/core/CTAP_clock_stop.m",
     "sha256": "2909cc546ac12d62458b6119ae39f2aa5ce824d8015bab65dbe705fa6fdad097",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_compute_psd": {
+  "ctap:compute_psd": {
     "source": "src/core/CTAP_compute_psd.m",
     "sha256": "e83bd09bd2c21dfb526dc9c73e6d51be22777d3b2d2156bc4460d3a9e0f37536",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_detect_bad_channels": {
+  "ctap:detect_bad_channels": {
     "source": "src/core/CTAP_detect_bad_channels.m",
     "sha256": "a644fe0aaa39461a9e8c90521eb1197c16a932f29048fa2e2edda294e61a317c",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_detect_bad_comps": {
+  "ctap:detect_bad_comps": {
     "source": "src/core/CTAP_detect_bad_comps.m",
     "sha256": "09cc878ba982a24f0fa7454709ae2b8ed6caf53270efd469783632c05eac1ecf",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_detect_bad_epochs": {
+  "ctap:detect_bad_epochs": {
     "source": "src/core/CTAP_detect_bad_epochs.m",
     "sha256": "81c7c63c2ab46be596ed674729b67b18166bf50fdc6aba102f112ef77b14291a",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_detect_bad_segments": {
+  "ctap:detect_bad_segments": {
     "source": "src/core/CTAP_detect_bad_segments.m",
     "sha256": "9ca955a84c4fed39142d4705c0a03698ec3af989a4146d798e87a9d56ad060d6",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_epoch_data": {
+  "ctap:epoch_data": {
     "source": "src/core/CTAP_epoch_data.m",
     "sha256": "38e1839548aaa6d1f6394d296b7c9975d1242cb9e7e4f48d6ac88462150c7f3e",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_event_agg": {
+  "ctap:event_agg": {
     "source": "src/core/CTAP_event_agg.m",
     "sha256": "0b334a4440ec03bb56487e402a776c8850b171bf754c2cacb197ad1391a4e967",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_event_modify": {
+  "ctap:event_modify": {
     "source": "src/core/CTAP_event_modify.m",
     "sha256": "bb5208c79624f06cd1fa5ce4c1b6ef7ef0f10a6619cd5a27ce7d88eb459caf54",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_export_data": {
+  "ctap:export_data": {
     "source": "src/core/CTAP_export_data.m",
     "sha256": "9b4e55a8ba2c5762739e0e8ed5f6bd7d3882d40f5b37dfa62ec688dfa85213a6",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_export_psd": {
+  "ctap:export_psd": {
     "source": "src/core/CTAP_export_psd.m",
     "sha256": "afd393bc7e776dc533a05e19c8e58ad8b4c48a2cb2d8b737fbd36b60edf819af",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_extract_PSDindices": {
+  "ctap:extract_PSDindices": {
     "source": "src/core/CTAP_extract_PSDindices.m",
     "sha256": "0c16f6e2df8e0650e038d09e23ab33096ed89d48226e67d90f41c1e4159661cb",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_extract_bandpowers": {
+  "ctap:extract_bandpowers": {
     "source": "src/core/CTAP_extract_bandpowers.m",
     "sha256": "96ce5716df83c2b09aada8dfa73623dbb423477e62a86e6253b72505eba119ef",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_extract_dataset_info": {
+  "ctap:extract_dataset_info": {
     "source": "src/core/CTAP_extract_dataset_info.m",
     "sha256": "1efc8344b7ab8ede551915eca62ee9de474c30fcc22b36c5e4510e1819e2cef1",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_extract_dataset_info2": {
+  "ctap:extract_dataset_info2": {
     "source": "src/core/CTAP_extract_dataset_info2.m",
     "sha256": "ead3dffcda8a75b88fad5341898d17ec7bf136378bfcb8d27d31591c450cfa62",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_extract_erp_features": {
+  "ctap:extract_erp_features": {
     "source": "src/core/CTAP_extract_erp_features.m",
     "sha256": "e63bf7bc755d875c7dac858aac23512deda4f62c25cf52fe2538df492bbbcb2e",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_extract_signal": {
+  "ctap:extract_signal": {
     "source": "src/core/CTAP_extract_signal.m",
     "sha256": "3d3f1ea2709118d1532b43281c94aab82c18a1ec8bdc22568aa347b914a20ab5",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_filter_bad_ic": {
+  "ctap:filter_bad_ic": {
     "source": "src/core/CTAP_filter_bad_ic.m",
     "sha256": "a8c262bc07bdb1b4aff22d972ff1ace4cdc9a36839fff74cd038c99d5c3626af",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_filter_blink_ica": {
+  "ctap:filter_blink_ica": {
     "source": "src/core/CTAP_filter_blink_ica.m",
     "sha256": "c8acf65a0eb0bba4092fb280d6cc15ac7a79d0c7ded6f9f476ef4f425187c05a",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_filter_design": {
+  "ctap:filter_design": {
     "source": "src/core/CTAP_filter_design.m",
     "sha256": "e457ce5ea8272027d8a2f21e581720e342e3b3a08f2b70e50d3864389a5ddf84",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_fir_filter": {
+  "ctap:fir_filter": {
     "source": "src/core/CTAP_fir_filter.m",
     "sha256": "22b4c61fe68420edb32515742c5ebeb6987d4c72df7ec4cc7d3f8fb4f5f447b1",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_fir_notchfilter": {
+  "ctap:fir_notchfilter": {
     "source": "src/core/CTAP_fir_notchfilter.m",
     "sha256": "8e08ffab3598f08f607b006ea5be3d810e8ab81a69a842179fbd22c130e69a15",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_generate_cseg": {
+  "ctap:generate_cseg": {
     "source": "src/core/CTAP_generate_cseg.m",
     "sha256": "4dc9a028a6c024bb615a0cd57da54e7fe4bff51037404c0c10d457501a91374a",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_generate_cseg_clump": {
+  "ctap:generate_cseg_clump": {
     "source": "src/core/CTAP_generate_cseg_clump.m",
     "sha256": "42f2628743584653ee5a127c6d269d5dd0b45febd997223ee8c3a161a0c4a8f7",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_interp_chan": {
+  "ctap:interp_chan": {
     "source": "src/core/CTAP_interp_chan.m",
     "sha256": "d1c048495f0f7c84cf7b75fb158e336e069e185384ac1c27af609a656ecc4359",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_load_chanlocs": {
+  "ctap:load_chanlocs": {
     "source": "src/core/CTAP_load_chanlocs.m",
     "sha256": "3acd349445a4e892026fb7cbcfc63abbde408afc2fa8cd4f692e97d8bf7ff847",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_load_data": {
+  "ctap:load_data": {
     "source": "src/core/CTAP_load_data.m",
     "sha256": "9831ef603c1cddcb88c14240d079d0b3b3d46555f89863fcf926c6015cc938e5",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_load_events": {
+  "ctap:load_events": {
     "source": "src/core/CTAP_load_events.m",
     "sha256": "701b0f3e201824a62febf462e9eb09cdece1ced3fc7c4e5dfe8562a9566fca6e",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_normalize_data": {
+  "ctap:normalize_data": {
     "source": "src/core/CTAP_normalize_data.m",
     "sha256": "5dc314b9dbcda187af583b0cd1130659e4f57667bdb0b7009880bc45d499ac1a",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_parse_blocks": {
+  "ctap:parse_blocks": {
     "source": "src/core/CTAP_parse_blocks.m",
     "sha256": "0cb6e545e61369ca8bbf80af94b053fffd450478c8fef68c824c6f1a0af2ac6c",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_peek_data": {
+  "ctap:peek_data": {
     "source": "src/core/CTAP_peek_data.m",
     "sha256": "1d6a2714c01c4f778fa20b3ce2ce5cada8e90086e2d97c3010035cfda2d518ea",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_plot_ERP": {
+  "ctap:plot_ERP": {
     "source": "src/core/CTAP_plot_ERP.m",
     "sha256": "6b5d16fda8f35452bb8f92744892d7c0749b0f6d3c0c9dfc3df1345ce0a5ba19",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_reject_data": {
+  "ctap:reject_data": {
     "source": "src/core/CTAP_reject_data.m",
     "sha256": "e952bcc427b2c8d1cf9266af292c74c15072ca8aa72401df4ae76c856723480e",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_reref_data": {
+  "ctap:reref_data": {
     "source": "src/core/CTAP_reref_data.m",
     "sha256": "cb19ada6f8e08d95dce5c251fde7c4866ed7bdc06f36cd472802866be1afd095",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_resample_data": {
+  "ctap:resample_data": {
     "source": "src/core/CTAP_resample_data.m",
     "sha256": "2215688ed1b125aa49e28e3c33f3abb45f10a0b7a4bbe4bf25c2ba00ce6b95eb",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_run_ica": {
+  "ctap:run_ica": {
     "source": "src/core/CTAP_run_ica.m",
     "sha256": "71ed1df5784fd1883c5f537ad0617d22ced156c2193ead5512fe969b4f72b66b",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_select_data": {
+  "ctap:select_data": {
     "source": "src/core/CTAP_select_data.m",
     "sha256": "a36454e7252f18f0dccd11edef7514895a9be07379dfb963120aa4122fcaad3d",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_select_evdata": {
+  "ctap:select_evdata": {
     "source": "src/core/CTAP_select_evdata.m",
     "sha256": "7eb9e286881431e9899ac24c9d764f6cc118cba81cb7b17c32ecfbef4764f830",
     "convention": "EEG,Cfg"
   },
-  "ctap:CTAP_tidy_chanlocs": {
+  "ctap:tidy_chanlocs": {
     "source": "src/core/CTAP_tidy_chanlocs.m",
     "sha256": "5e8a1eef571bb8061fe2f87d99bbf73585e8d34e54ec4bee27e6836d631264d4",
     "convention": "EEG,Cfg"

@@ -47,7 +47,8 @@ export function makeDesign(form) {
     const stepSets = pipe.linearSettings.map(s=>({id:s.stepID,save:s.save,calls:s.funcsSettings.map(c=>{
       const op = c.funcName.trim().replace(/\.m$/,"");
       if (!op) throw Error("Select an operation");
-      return {id:c.fid,operation:op.includes(":")?op:"ctap:"+op,args:object(c.funcP || "{}",op+" arguments")};
+      const operation = (op.includes(":") ? op : "ctap:"+op).replace(/^ctap:CTAP_/, "ctap:");
+      return {id:c.fid,operation,args:object(c.funcP || "{}",op+" arguments")};
     })}));
     const parents = [];
     for (const ref of pipe.sources) {

@@ -125,7 +125,7 @@ def test_editor_and_octave_bind_equivalent_calls(tmp_path):
 
     assert coordinates(authored) == coordinates(imported)
     for name, doc in [("authored", authored), ("imported", imported)]:
-        results = execute(doc, tmp_path / name, {"ctap:CTAP_scale": scale})
+        results = execute(doc, tmp_path / name, {"ctap:scale": scale})
         assert len(results["steps"]) == 4
         out = json.loads(Path(results["steps"][-1]["checkpoint"]).read_text())
         assert out["samples"][0] == 12
