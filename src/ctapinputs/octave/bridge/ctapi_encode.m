@@ -1,5 +1,7 @@
 function out = ctapi_encode(x)
-  if isa(x, 'function_handle')
+  if isa(x, 'ctapi_deferred')
+    error('An unresolved measurement value was used in pipeline configuration');
+  elseif isa(x, 'function_handle')
     info = functions(x);
     if !strcmp(info.type, 'simple')
       error('Unsupported closure or scoped function: %s', func2str(x));

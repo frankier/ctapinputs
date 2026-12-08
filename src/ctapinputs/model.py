@@ -43,8 +43,16 @@ def callbacks(value):
             yield from callbacks(item)
 
 
-def resolve(document):
+def validate_document(document):
     Draft202012Validator(SCHEMA).validate(document)
+
+
+def resolve(document):
+    validate_document(document)
+    if "measurements" not in document["design"]:
+        raise ValueError(
+            "Unbound measurement recipe. Use ctapinputs bind with --root project=PATH."
+        )
     original = document["design"]
     design = bind(original, original.get("roots", {}))
     defs = index(design["pipelines"])

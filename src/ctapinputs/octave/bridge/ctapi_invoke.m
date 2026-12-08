@@ -1,5 +1,6 @@
 function data = ctapi_invoke(entry,args,mode)
-  global ctapi_runs ctapi_raw ctapi_recipe;
+  global ctapi_runs ctapi_raw ctapi_recipe ctapi_missing_metadata;
+  ctapi_missing_metadata = '';
   ctapi_runs = {}; ctapi_raw = struct(); ctapi_recipe = struct();
   [folder,name] = fileparts(entry);
   addpath(folder,'-end');
@@ -14,6 +15,7 @@ function data = ctapi_invoke(entry,args,mode)
     endfor
     feval(name,kv{:});
   endif
+  if !isempty(ctapi_missing_metadata), error('%s',ctapi_missing_metadata); endif
   if isempty(ctapi_runs), error('No CTAP execution calls were captured'); endif
   data = jsonencode(ctapi_runs);
 endfunction

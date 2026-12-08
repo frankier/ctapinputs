@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from .executor import OPERATIONS, execute, write_json
-from .model import checked_plan, resolve
+from .model import checked_plan, resolve, validate_document
 from .values import requirement_locations, runtime_files
 
 
@@ -15,14 +15,23 @@ def main(argv: list[str] | None = None):
         description="Import, resolve and inspect CTAP job manifests"
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("import", "resolve", "validate", "inspect", "run"):
-        cmd = commands.add_parser(name)
+    operations = {
+        "import": "Capture and resolve a CTAP job",
+        "design": "Export a pipeline design without acquiring measurements",
+        "bind": "Read the measurements for a design and produce a resolved job",
+        "resolve": "Produce a plan from a design with measurement rows",
+        "validate": "Validate a design or resolved job",
+        "inspect": "Inspect a resolved job's requirements",
+        "run": "Execute a job with the reference backend",
+    }
+    for name, description in operations.items():
+        cmd = commands.add_parser(name, help=description, description=description)
         cmd.add_argument("input", type=Path)
-        if name in ("resolve", "import"):
+        if name in ("bind", "resolve", "import", "design"):
             cmd.add_argument("-o", "--output", required=True, type=Path)
-        if name == "resolve":
+        if name in ("resolve", "bind"):
             cmd.add_argument("--root", action="append", default=[], metavar="NAME=PATH")
-        if name == "import":
+        if name in ("import", "design"):
             cmd.epilog = "Use --arg-NAME VALUE for a string argument. It overrides the same key in --args."
             # Register the job-specific flags so argparse handles their values and errors.
             flags = set()
@@ -54,7 +63,7 @@ def main(argv: list[str] | None = None):
         if name == "run":
             cmd.add_argument("--directory", type=Path, required=True)
     args = parser.parse_args(argv)
-    if args.command == "import":
+    if args.command in ("import", "design"):
         from .importer import import_job
 
         try:
@@ -68,23 +77,36 @@ def main(argv: list[str] | None = None):
             for key, value in vars(args).items()
             if key.startswith("--arg-") and value is not None
         )
-        document = import_job(
-            args.input,
-            job_args,
-            paths=args.path,
-            read_only=args.read_only,
-            mode="script" if args.script else "function",
-        )
+        try:
+            document = import_job(
+                args.input,
+                job_args,
+                paths=args.path,
+                design_only=args.command == "design",
+                read_only=args.read_only,
+                mode="script" if args.script else "function",
+            )
+        except ValueError as exc:
+            parser.error(str(exc))
         write_json(args.output, document)
         return
     document = json.loads(args.input.read_text())
-    if args.command == "resolve":
+    if args.command in ("resolve", "bind"):
         for item in args.root:
             key, path = item.split("=", 1)
             if key not in document["design"].get("roots", {}):
                 parser.error(f"unknown root {key}")
             document["design"]["roots"][key] = str(Path(path).resolve())
-        write_json(args.output, resolve(document))
+        try:
+            if args.command == "bind":
+                from .importer import bind_design
+
+                result = bind_design(document)
+            else:
+                result = resolve(document)
+        except ValueError as exc:
+            parser.error(str(exc))
+        write_json(args.output, result)
     elif args.command == "inspect":
         plan = checked_plan(document)
         catalog = json.loads(Path(__file__).with_name("catalog.json").read_text())
@@ -107,6 +129,9 @@ def main(argv: list[str] | None = None):
             )
         )
     elif args.command == "validate":
-        checked_plan(document)
+        if "plan" in document or "measurements" in document["design"]:
+            checked_plan(document)
+        else:
+            validate_document(document)
     else:
         execute(document, args.directory)

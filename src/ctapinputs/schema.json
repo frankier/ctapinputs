@@ -212,11 +212,44 @@
       },
       "required": [
         "pipelines",
-        "instances",
-        "measurements",
-        "cases"
+        "instances"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "measurements",
+            "cases"
+          ]
+        },
+        {
+          "required": [
+            "recipe"
+          ],
+          "properties": {
+            "recipe": {
+              "required": [
+                "source",
+                "arguments"
+              ]
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "measurements"
+                ]
+              },
+              {
+                "required": [
+                  "cases"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "source": {
       "oneOf": [

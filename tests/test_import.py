@@ -175,3 +175,113 @@ def test_branch_workbook_and_resume(tmp_path):
         "external",
         "external",
     ]
+
+
+def test_design_without_workbook_and_bind_after_edit(tmp_path):
+    import json
+
+    from openpyxl import Workbook
+
+    from ctapinputs.cli import main
+
+    output = tmp_path / "design.json"
+    main(
+        [
+            "design",
+            str(JOBS / "runctap_branches.m"),
+            "--arg-proj_root",
+            str(tmp_path),
+            "-o",
+            str(output),
+        ]
+    )
+    main(["validate", str(output)])
+    doc = json.loads(output.read_text())
+    design = doc["design"]
+    assert "plan" not in doc and "measurements" not in design and "cases" not in design
+    assert len(design["pipelines"]) == 3 and len(design["instances"]) == 4
+    assert design["recipe"]["source"] == {
+        "$type": "path",
+        "root": "project",
+        "path": "mc.xlsx",
+    }
+    assert design["recipe"]["validatePaths"]["path"] == "raw"
+    assert str(tmp_path) not in json.dumps(design)
+    assert not (tmp_path / "mc.xlsx").exists()
+
+    dataset = tmp_path / "relocated"
+    dataset.mkdir()
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.title = "subject"
+    sheet.append(["subject"])
+    sheet.append(["S01"])
+    sheet = book.create_sheet("measurement")
+    sheet.append(
+        [
+            "casename",
+            "subject",
+            "session",
+            "measurement",
+            "physiodata",
+            "measurementlog",
+        ]
+    )
+    sheet.append(["case", "S01", "session", "baseline", "file.easy", "NA"])
+    book.save(dataset / "mc.xlsx")
+    (dataset / "raw").mkdir()
+    (dataset / "raw" / "file.easy").touch()
+    design["pipelines"][0]["stepSets"][0]["calls"][0]["args"]["factor"] = 17
+    output.write_text(json.dumps(doc))
+    bound = tmp_path / "bound.json"
+    main(["bind", str(output), "--root", f"project={dataset}", "-o", str(bound)])
+    plan = json.loads(bound.read_text())["plan"]
+    assert plan["cases"] == ["case"]
+    assert plan["measurements"]["measurement"][0]["physiodata"] == str(
+        dataset / "raw/file.easy"
+    )
+    assert plan["instances"][0]["stepSets"][0]["calls"][0]["args"] == {"factor": 17}
+
+
+def test_data_dependent_design_fails(tmp_path):
+    with pytest.raises(ValueError, match="depends on measurement metadata"):
+        import_job(
+            JOBS / "runctap_fixture.m", {"proj_root": str(tmp_path)}, design_only=True
+        )
+
+
+@pytest.mark.skipif(not DOWNLOAD.is_dir(), reason="local acceptance corpus")
+@pytest.mark.parametrize(
+    ("name", "pipes", "runs"),
+    [("PSICAT", 1, 1), ("vigilance", 1, 1), ("tacseeg", 5, 8)],
+)
+def test_study_design_from_scripts_alone(tmp_path, name, pipes, runs):
+    import json
+
+    for source in (DOWNLOAD / name).glob("*.m"):
+        shutil.copyfile(source, tmp_path / source.name)
+    doc = import_job(next(tmp_path.glob("runctap*.m")), design_only=True)
+    assert len(doc["design"]["pipelines"]) == pipes
+    assert len(doc["design"]["instances"]) == runs
+    assert "plan" not in doc
+    assert "/home/" not in json.dumps(doc["design"])
+
+
+def test_directory_recipe_binds_only_on_request(tmp_path):
+    from ctapinputs.importer import bind_design
+
+    dataset = tmp_path / "new-study"
+    entry = JOBS / "runctap_fixture.m"
+    args = {"proj_root": str(dataset), "annotate": False, "step_sets": 2}
+    doc = import_job(entry, args, design_only=True)
+    assert not dataset.exists()
+    assert doc["design"]["instances"][0]["selected"] == ["finish"]
+    dataset.mkdir()
+    (dataset / "A.set").touch()
+    doc["design"]["roots"]["project"] = str(dataset)
+    plan = bind_design(doc)["plan"]
+    direct = import_job(entry, args)["plan"]
+    assert plan["cases"] == direct["cases"]
+    assert plan["measurements"] == direct["measurements"]
+    assert plan["instances"][0]["stepSets"] == direct["instances"][0]["stepSets"]
