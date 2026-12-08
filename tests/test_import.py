@@ -21,6 +21,8 @@ def test_repeated_call_binding(tmp_path):
     )
     run = job["plan"]["instances"][0]
     values = run["config"]["custom"]
+    assert run["config"]["eeg"]["reference"] == ["asis"]
+    assert job["plan"]["measurements"]["measurement"][0]["input"]["samples"] == [1, 2]
     assert values["callback"]["id"] == "any"
     assert values["matrix"] == {
         "$type": "array",
@@ -60,6 +62,11 @@ def test_downloaded_jobs(name, tmp_path):
             for c in steps[0]["calls"]
             if c["operation"].endswith("fir_filter")
         ] == [12480, 1248]
+        calls = [call for step in steps for call in step["calls"]]
+        filters = [c["args"] for c in calls if c["operation"] == "ctap:fir_filter"]
+        assert [(f["locutoff"], f["hicutoff"]) for f in filters] == [(1, []), ([], 45)]
+        assert any(c["args"].get("timelim") == [-390, 600] for c in calls)
+        assert any(c["args"].get("channels") == ["EEG", "EOG"] for c in calls)
         assert len(steps[3]["calls"]) == 4 and not steps[3]["save"]
         selected = import_job(entry, {**args, "step_sets": 3, "subjects": 1002})
         clean = selected["plan"]["instances"][0]["stepSets"][0]
@@ -83,9 +90,20 @@ def test_downloaded_jobs(name, tmp_path):
             for c in calls
             if c["operation"].endswith("extract_signal")
         ] == ["BVP", "EDA"]
+        channels = next(
+            c["args"]["channel"] for c in calls if c["operation"] == "ctap:select_data"
+        )
+        assert channels[-8:] == list(range(129, 137))
         assert len(calls) == 13 and not steps[0]["save"]
     else:
         assert len(job["design"]["pipelines"]) == 5 and len(runs) == 8
+        assert runs[0]["config"]["eeg"]["reference"] == ["average"]
+        assert any(
+            c["args"].get("channelTypes") == ["EEG", "EOG", "tACS"]
+            for run in runs
+            for step in run["stepSets"]
+            for c in step["calls"]
+        )
         assert runs[-1]["source"]["instanceId"] == "pipe1B"
         assert runs[-2]["stepSets"][0]["qcSet"] == 5
         assert "events_example" not in job["plan"]["measurements"]

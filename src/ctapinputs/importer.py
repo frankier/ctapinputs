@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .model import PROFILE, resolve, validate_document
 from .operations import operation_for_function
+from .parameters import compact
 from .values import bind, portable
 
 
@@ -41,11 +42,12 @@ def step_sets(raw, cfg):
             complete[key] += 1
             if args == {key + "_user_params": 0}:
                 args = {}
+            operation = operation_for_function(name)
             calls.append(
                 {
                     "id": f"{step['id']}.{pos}",
-                    "operation": operation_for_function(name),
-                    "args": args,
+                    "operation": operation,
+                    "args": compact(args, operation),
                 }
             )
         save = step.get("save", True)
@@ -179,7 +181,7 @@ def bind_design(document):
     bound = {
         **design,
         "roots": roots,
-        "measurements": portable(mc, roots),
+        "measurements": portable(compact(mc), roots),
         "cases": elements(result["cases"]),
     }
     return resolve({**document, "design": bound})
@@ -235,13 +237,16 @@ def compile_capture(captures, entry, args, *, design_only=False):
             for k, v in pipe.items()
             if k not in ("stepSets", "runSets", "runMeasurements")
         }
+        config = {
+            k: compact(v, "eeg" if k == "eeg" else "") for k, v in config.items()
+        }
         instance = {
             "id": name,
             "pipeline": key,
             "analysisRoot": str(analysis.relative_to(tapped)),
             "selected": selected,
             "setOffset": int(pipe["totalSets"]) - len(selected),
-            "options": record["options"],
+            "options": compact(record["options"]),
             "config": config,
         }
         if dirs["branchSource"]:
@@ -292,10 +297,10 @@ def compile_capture(captures, entry, args, *, design_only=False):
         "pipelines": list(definitions.values()),
         "instances": instances,
         "recipe": recipe,
-        "postprocess": post,
+        "postprocess": compact(post),
     }
     if not design_only:
-        design.update(measurements=measurements, cases=selected_cases)
+        design.update(measurements=compact(measurements), cases=selected_cases)
     # Prefer project-relative references when the job lives in the project root.
     if design_only:
         roots = {"project": roots["project"], **roots}
