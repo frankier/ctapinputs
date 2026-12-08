@@ -1,6 +1,5 @@
 download/
 download.zip
-prompt.md
 .venv/
 __pycache__/
 .pytest_cache/
