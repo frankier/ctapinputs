@@ -3,6 +3,7 @@ import json
 import pytest
 
 from ctapinputs.executor import execute
+from ctapinputs.manifest import Job
 from ctapinputs.model import checked_plan, resolve
 
 
@@ -102,3 +103,14 @@ def test_failed_plugin_records_call(tmp_path):
         execute(doc, tmp_path, {"ctapinputs:scale": fail})
     record = json.loads((tmp_path / "ctap-run.json").read_text())
     assert record["steps"][0]["failedCall"] == "one"
+
+
+def test_manifest_models_read_resolver_output():
+    job = Job.model_validate_json(json.dumps(resolve(design())))
+    (run,) = job.plan.instances
+    assert job.plan.cases == ["A", "B"]
+    assert run.analysisRoot == "demo"
+    assert [(step.id, step.qcSet, step.calls[0].args) for step in run.stepSets] == [
+        ("prepare", 1, {"factor": 2}),
+        ("finish", 2, {"factor": 3}),
+    ]

@@ -164,6 +164,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
+    { name = "pydantic" },
 ]
 
 [package.optional-dependencies]
@@ -184,6 +185,7 @@ requires-dist = [
     { name = "jsonschema", specifier = ">=4.22" },
     { name = "oct2py", marker = "extra == 'importer'", specifier = ">=5.8" },
     { name = "openpyxl", marker = "extra == 'importer'", specifier = ">=3.1" },
+    { name = "pydantic", specifier = ">=2,<3" },
 ]
 provides-extras = ["importer"]
 
