@@ -116,25 +116,21 @@ def test_manifest_models_read_resolver_output():
     ]
 
 
-def test_legacy_wrapper_names_and_frozen_digest():
-    from ctapinputs.model import digest
+def test_reject_redundant_operation_prefix():
+    import jsonschema
+    import pydantic
 
-    doc = design()
-    first = doc["design"]["pipelines"][0]["stepSets"][0]["calls"][0]
-    first["operation"] = "ctap:scale"
-    old = resolve(doc)
-    old["design"]["pipelines"][0]["stepSets"][0]["calls"][0]["operation"] = (
+    doc = resolve(design())
+    doc["plan"]["instances"][0]["stepSets"][0]["calls"][0]["operation"] = (
         "ctap:CTAP_scale"
     )
-    plan = old["plan"]
-    plan["designDigest"] = digest(old["design"])
-    plan["instances"][0]["stepSets"][0]["calls"][0]["operation"] = "ctap:CTAP_scale"
-    plan["requirements"] = ["ctap:CTAP_scale", "ctapinputs:scale"]
-    assert checked_plan(old)["requirements"] == ["ctap:scale", "ctapinputs:scale"]
-    assert (
-        resolve(old)["design"]["pipelines"][0]["stepSets"][0]["calls"][0]["operation"]
-        == "ctap:scale"
+    with pytest.raises(pydantic.ValidationError):
+        Job.model_validate(doc)
+    with pytest.raises(jsonschema.ValidationError):
+        checked_plan(doc)
+    del doc["plan"]
+    doc["design"]["pipelines"][0]["stepSets"][0]["calls"][0]["operation"] = (
+        "ctap:CTAP_scale"
     )
-    plan["instances"][0]["stepSets"][0]["calls"][0]["args"]["factor"] = 42
-    with pytest.raises(ValueError, match="stale"):
-        checked_plan(old)
+    with pytest.raises(jsonschema.ValidationError):
+        resolve(doc)

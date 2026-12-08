@@ -36,8 +36,7 @@
           "minLength": 1
         },
         "operation": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/operation"
         },
         "args": {
           "type": "object"
@@ -199,7 +198,15 @@
         "postprocess": {
           "type": "array",
           "items": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "operation": {
+                "$ref": "#/$defs/operation"
+              }
+            },
+            "required": [
+              "operation"
+            ]
           }
         }
       },
@@ -278,8 +285,7 @@
           "minLength": 1
         },
         "operation": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/operation"
         },
         "args": {
           "type": "object"
@@ -409,8 +415,7 @@
         "requirements": {
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "#/$defs/operation"
           }
         },
         "measurements": {
@@ -442,7 +447,15 @@
         "postprocess": {
           "type": "array",
           "items": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "operation": {
+                "$ref": "#/$defs/operation"
+              }
+            },
+            "required": [
+              "operation"
+            ]
           }
         }
       },
@@ -456,6 +469,13 @@
         "roots",
         "postprocess"
       ]
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "pattern": "^ctap:CTAP_"
+      }
     }
   }
 }

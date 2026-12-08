@@ -47,7 +47,8 @@ export function makeDesign(form) {
     const stepSets = pipe.linearSettings.map(s=>({id:s.stepID,save:s.save,calls:s.funcsSettings.map(c=>{
       const op = c.funcName.trim().replace(/\.m$/,"");
       if (!op) throw Error("Select an operation");
-      const operation = (op.includes(":") ? op : "ctap:"+op).replace(/^ctap:CTAP_/, "ctap:");
+      if (op.startsWith("ctap:CTAP_")) throw Error("CTAP operation IDs omit the MATLAB CTAP_ prefix");
+      const operation = op.includes(":") ? op : "ctap:"+op.replace(/^CTAP_/, "");
       return {id:c.fid,operation,args:object(c.funcP || "{}",op+" arguments")};
     })}));
     const parents = [];

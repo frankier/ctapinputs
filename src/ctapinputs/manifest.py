@@ -4,15 +4,18 @@ from typing import Literal
 
 from pydantic import BaseModel, field_validator
 
-from .operations import canonical_operation
-
 
 class Call(BaseModel):
     operation: str
     funAtSet: int
     args: dict
 
-    _canonical_operation = field_validator("operation")(canonical_operation)
+    @field_validator("operation")
+    @classmethod
+    def validate_operation(cls, value: str) -> str:
+        if value.startswith("ctap:CTAP_"):
+            raise ValueError("CTAP operation IDs omit the MATLAB CTAP_ prefix")
+        return value
 
 
 class StepSet(BaseModel):
