@@ -1,8 +1,12 @@
 """Display projection of a resolved CTAP v1 job manifest."""
 
+import json
 from typing import Literal
 
+from jsonschema import ValidationError
 from pydantic import BaseModel, field_validator
+
+from .model import project_instances, validate_document
 
 
 class Call(BaseModel):
@@ -39,3 +43,21 @@ class Job(BaseModel):
     format: Literal["ctap-job"]
     schemaVersion: Literal[1]
     plan: Plan
+
+
+def display_plan(data: bytes) -> Plan:
+    """Read display metadata from either a resolved manifest or an unbound design."""
+    document = json.loads(data)
+    if not isinstance(document, dict) or "plan" in document or "design" not in document:
+        return Job.model_validate(document).plan
+    try:
+        validate_document(document)
+        design = document["design"]
+        return Plan.model_validate(
+            {
+                "instances": project_instances(design),
+                "cases": design.get("cases", []),
+            }
+        )
+    except (ValidationError, KeyError) as exc:
+        raise ValueError(f"Invalid CTAP design: {exc}") from exc

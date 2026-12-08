@@ -47,27 +47,14 @@ def validate_document(document):
     Draft202012Validator(SCHEMA).validate(document)
 
 
-def resolve(document):
-    validate_document(document)
-    if "measurements" not in document["design"]:
-        raise ValueError(
-            "Unbound measurement recipe. Use ctapinputs bind with --root project=PATH."
-        )
-    original = document["design"]
-    design = bind(original, original.get("roots", {}))
+def project_instances(design):
+    """Derive ordered calls, QC coordinates and checkpoints without accessing data."""
     defs = index(design["pipelines"])
     instances = index(design["instances"])
-    cases = index(design["measurements"].get("measurement", []), "casename")
-    if (
-        len(set(design["cases"])) != len(design["cases"])
-        or set(design["cases"]) - cases.keys()
-    ):
-        raise ValueError("duplicate or unknown selected measurement")
     for pipe in defs.values():
         for step in index(pipe["stepSets"]).values():
             index(step["calls"])
     runs = []
-    requirements = {p["operation"] for p in design.get("postprocess", [])}
     seen = set()
     for name, spec in instances.items():
         pipe = defs[spec["pipeline"]]
@@ -106,8 +93,6 @@ def resolve(document):
                     )
                 calls = []
                 for pos, call in enumerate(step["calls"], 1):
-                    requirements.add(call["operation"])
-                    requirements.update(callbacks(call["args"]))
                     calls.append({**call, "funAtSet": pos})
                 bound.append(
                     {
@@ -133,6 +118,30 @@ def resolve(document):
                 "stepSets": bound,
             }
         )
+    return runs
+
+
+def resolve(document):
+    validate_document(document)
+    if "measurements" not in document["design"]:
+        raise ValueError(
+            "Unbound measurement recipe. Use ctapinputs bind with --root project=PATH."
+        )
+    original = document["design"]
+    design = bind(original, original.get("roots", {}))
+    cases = index(design["measurements"].get("measurement", []), "casename")
+    if (
+        len(set(design["cases"])) != len(design["cases"])
+        or set(design["cases"]) - cases.keys()
+    ):
+        raise ValueError("duplicate or unknown selected measurement")
+    runs = project_instances(design)
+    requirements = {p["operation"] for p in design.get("postprocess", [])}
+    for run in runs:
+        for step in run["stepSets"]:
+            for call in step["calls"]:
+                requirements.add(call["operation"])
+                requirements.update(callbacks(call["args"]))
     plan = {
         "profile": PROFILE,
         "designDigest": digest(original),
