@@ -29,7 +29,16 @@ class StepSet(BaseModel):
     calls: list[Call]
 
 
+class InstanceSource(BaseModel):
+    kind: Literal["raw", "checkpoint", "external"]
+    instanceId: str | None = None
+    stepSetId: str | None = None
+
+
 class Instance(BaseModel):
+    id: str | None = None
+    pipeline: str | None = None
+    source: InstanceSource = InstanceSource(kind="raw")
     analysisRoot: str
     stepSets: list[StepSet]
 
