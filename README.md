@@ -1,5 +1,18 @@
 # CTAP inputs
 
+The idea of this repo is:
+
+ 1. That we can convert Matlab CTAP v1 jobs to JSON
+ 2. That at some point these will get consumed directly by Python CTAP (presumed as CTAP v2)
+    * One possibility is that this becomes the main/only input format for CTAP v2
+ 3. There's a visual editor which is a work in progress, which might become the main way by which CTAP jobs are authored.
+
+The rest is a bit sloppy at the moment, but will continue to be improved.
+
+🤖 Robot text below 🤖
+
+---
+
 Import a trusted MATLAB/Octave CTAP job, author a design in the browser, or consume a resolved job from Python. The bundled compatibility profile tracks CTAP revision `e3b391b`. Octave is needed only for importing an M-file.
 
 ## Export a design before the data arrive
