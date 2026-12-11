@@ -123,7 +123,7 @@ def test_editor_and_octave_bind_equivalent_calls(tmp_path):
     for name in ("A", "B"):
         (tmp_path / f"{name}.set").touch()
     imported = import_job(JOBS / "runctap_fixture.m", {"proj_root": str(tmp_path)})
-    editor = JOBS.parents[1] / "ctap-samplecode-generation"
+    editor = JOBS.parents[1] / "ctap-designer"
     script = """import {example, makeDesign} from './src/design.js';
       const form = example();
       for (const s of form.pipes[0].linearSettings) s.funcsSettings[0].funcName = 'CTAP_scale';

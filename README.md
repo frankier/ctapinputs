@@ -74,7 +74,7 @@ For the supplied downloads, pass the directory **above** `vigilance` to `runctap
 
 ## Produce and consume JSON
 
-The copied [graphical editor](ctap-samplecode-generation/README.md) emits design-only documents. Resolve a download and exercise its default two-measurement example with Python alone.
+The copied [graphical editor](ctap-designer/README.md) emits design-only documents. Resolve a download and exercise its default two-measurement example with Python alone.
 
 ```bash
 uv run ctapinputs resolve ctap-job.design.json -o ctap-job.json

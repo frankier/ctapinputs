@@ -14,4 +14,4 @@ jobs:
           node-version: 22
       - run: uv run pytest
       - run: npm ci && npm test && npm run build
-        working-directory: ctap-samplecode-generation
+        working-directory: ctap-designer
