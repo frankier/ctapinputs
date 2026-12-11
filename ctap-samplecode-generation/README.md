@@ -1,11 +1,31 @@
 # CTAP pipeline designer
 
-Adapted from CTAP's sample code generator at e3b391b. The operation catalogue and
-linear/branch editing model now produce a ctapinputs v1 JSON design. Start with
-`npm ci && npm start`. Run `npm test` and `npm run build` for the static bundle.
+Run `npm ci` and `npm start` in this directory, then open
+<http://127.0.0.1:8000>. The standalone build is available in `dist/` after
+`npm run build`. All assets are bundled locally.
 
-The initial two-case example runs with the bundled Python reference backend.
-Edit measurement metadata and shared CTAP configuration under Dataset and
-configuration. Add calls in execution order and enter their arguments as JSON.
-A child runs once per selected parent checkpoint. Download the design, then run
-`ctapinputs resolve ctap-job.design.json -o ctap-job.json`.
+- **Editor** opens on the canvas. Use **Contents** to jump to a segment, step set,
+  or call. Choosing a call reveals its operation field. Press Escape in the
+  editor to return to its Contents entry. On narrow screens Contents opens as a
+  drawer. Each segment card shows its step sets, ordered calls,
+  and configured arguments. Edit a value in place, use **Add parameter** for another
+  override, or open **Arguments JSON** for a custom value. Collapse a step set to
+  see more of the graph. Drag a segment by its title. Drag a saved checkpoint to a
+  later segment, or choose its input in the segment header settings. Step header
+  settings control checkpoint saving, step order, and branching. Each selected checkpoint creates
+  a separate execution. Moving cards only changes the local layout.
+- **Study** edits measurement rows, acquisition recipes, and shared EEG settings. Use JSON for custom fields or explicitly
+  shaped MATLAB values. Resetting an override removes that field.
+- **Review** shows instances and sources and previews the JSON design.
+  The editor saves its draft in this browser. Download JSON for a portable
+  copy. Open design accepts v1 design-only files whose instance topology it
+  can reproduce and checks the round trip before replacing the current draft.
+
+The initial example runs with the Python reference executor. Use
+`ctapinputs resolve ctap-job.design.json -o ctap-job.json` for known cases.
+For a deferred dataset, use
+`ctapinputs bind ctap-job.design.json --root project=PATH -o ctap-job.json`.
+Use **New design** to start with a CTAP load step, a deferred dataset and
+the as-is EEG reference. Set the study's montage and reference as appropriate.
+
+Run `npm test` and `npm run build` here.
