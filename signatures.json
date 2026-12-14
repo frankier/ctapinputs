@@ -1,0 +1,2440 @@
+{
+  "ctap:blink2event": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_blink2event.m",
+    "description": "Detect blinks and add them as events",
+    "arguments": {
+      "classMethod": {
+        "description": "Classification method for blink detection.",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "invert_polarity": {
+        "description": "boolean, If true, inverts the EOG signal polarity, default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      }
+    }
+  },
+  "ctap:calc_rt": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_calc_rt.m",
+    "description": "Calculate the response time between a target and a response event.",
+    "arguments": {
+      "response": {
+        "description": "struct, <name, value> pairs define EEG.event field and value of that field to define the response"
+      },
+      "target": {
+        "description": "struct, <name, value> pairs define EEG.event field and value of that field to define the target"
+      }
+    },
+    "required": [
+      "target",
+      "response"
+    ]
+  },
+  "ctap:check_file_loadable": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_check_file_loadable.m",
+    "description": "check if file is loadable",
+    "arguments": {
+      "physiodata": {
+        "description": "Recording path from the measurement configuration.",
+        "type": "text"
+      },
+      "type": {
+        "description": "string, Data type, default: '' which uses filename extension as the data type. Use .type='neurone' if MC.physiodata contains NeurOne data folders instead of traditional files.",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      }
+    }
+  },
+  "ctap:clear_results": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_clear_results.m",
+    "description": "Clear results",
+    "arguments": {}
+  },
+  "ctap:clock_start": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_clock_start.m",
+    "description": "starts processing timer",
+    "arguments": {
+      "clockstart": {
+        "description": "Start time recorded for the processing timer."
+      }
+    }
+  },
+  "ctap:clock_stop": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_clock_stop.m",
+    "description": "stops clock and outputs elapsed time as feature",
+    "arguments": {
+      "elapsed": {
+        "description": "Elapsed processing time."
+      }
+    }
+  },
+  "ctap:compute_psd": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_compute_psd.m",
+    "description": "Estimate PSD and add it to EEG.CTAP.PSD",
+    "arguments": {
+      "bandlimit": {
+        "description": "Limit the spectrum to the filter passband.",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "excludeBoundaries": {
+        "description": "boolean, sets whether to exclude csegs with boundaries",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "m": {
+        "description": "[1,1] numeric, Welch segment length in seconds, default: 1/4 of the calculation segment length",
+        "type": "number",
+        "control": "number",
+        "initial": 0
+      },
+      "nfft": {
+        "description": "[1,1] integer, FFT length in [samples], [2^n], value should be a power of two, default: next power of two higher than Arg.m*EEG.srate",
+        "type": "number",
+        "control": "number",
+        "initial": 0
+      },
+      "overlap": {
+        "description": "[1,1] numeric, Welch segment overlap, \"percentage\" value [0...1], default: 0.5",
+        "type": "number",
+        "control": "number",
+        "initial": 0
+      }
+    }
+  },
+  "ctap:detect_bad_channels": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_detect_bad_channels.m",
+    "description": "Autodetect bad quality channels",
+    "arguments": {
+      "badchannels": {
+        "description": "Previously detected bad channels to exclude.",
+        "type": "names"
+      },
+      "channelType": {
+        "description": "string or cellstring, A list of channel type string that specify which channels are to be analyzed, default: 'EEG'",
+        "type": "names"
+      },
+      "channels": {
+        "description": "cellstring, A list of channels which should be analyzed, overrides .channelType, default: inherits channelType",
+        "label": "Channels",
+        "control": "names",
+        "initial": [],
+        "type": "channels"
+      },
+      "method": {
+        "description": "Detection method. Use given with source to read known bad channels, or select a detector implemented by ctapeeg_detect_bad_channels.",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "orig_ref": {
+        "description": "cellstring, Original reference channels, needed by some methods that rereference the data, default: Cfg.eeg.reference",
+        "type": "names"
+      },
+      "plot_detections": {
+        "description": "Plot the detected bad channels.",
+        "type": "boolean"
+      },
+      "refChannel": {
+        "description": "cellstring, reference channel name for FASTER default: get_refchan_inds(EEG, 'frontal')"
+      },
+      "source": {
+        "description": "For the given method, a CSV filename or a field in the measurement configuration listing bad channels. Other methods may leave this empty.",
+        "type": "optionalText"
+      },
+      "outdir": {
+        "description": "output directory, default = pwd",
+        "type": "text"
+      },
+      "match_measures": {
+        "description": "choice of measures to use, default all from the list: 'chanCorrelation', 'variance', 'hurst' Partial string matches (down to 1 letter) will also work",
+        "type": "names"
+      },
+      "factorVal": {
+        "description": "factor to multiply the outlier detection threshold Default = 3",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "report": {
+        "description": "boolean, produce/save visuals of FASTER iters Default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "bounds": {
+        "description": "sigma thresholds for bad channel detection with recufast and variance methods, default=[-3 3]",
+        "type": "numericArray"
+      },
+      "iters": {
+        "description": "iterations to use in recufast and variance methods. If set to 0 these methods become nonrecursive Default = 0",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "freq_lim": {
+        "description": "[m 2] integer array, each min max row is frequency limits, where each row defines a different set of limits. Default=[0 10; 35 Nyquist]",
+        "type": "numericArray"
+      },
+      "std_thresh": {
+        "description": "[m 1] integer array, each row is positive threshold in terms of standard deviation, row count must match freqLim Default = [5; 3]",
+        "type": "numericArray"
+      },
+      "match_logic": {
+        "description": "Function combining threshold tests across measures, such as any or all."
+      },
+      "take_worst_n": {
+        "description": "Number of worst channels to take for variance-based detection.",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      }
+    }
+  },
+  "ctap:detect_bad_comps": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_detect_bad_comps.m",
+    "description": "Autodetect bad quality components",
+    "arguments": {
+      "badICsFile": {
+        "description": "CSV file listing components to mark as bad.",
+        "type": "text"
+      },
+      "bounds": {
+        "description": "sigma thresholds to detect bad components with FASTER method Default = [-2 2]",
+        "type": "numericArray"
+      },
+      "match_logic": {
+        "description": "choice of logic to aggregate measures, either 'any' or 'all' Default = 'all'"
+      },
+      "match_measures": {
+        "description": "choice of measures to use, default all from the list: medianGradient, spectralSlope, kurtosis, hurst, eogCorrelation Partial string matches (down to 1 letter) will also work",
+        "label": "Match measures",
+        "control": "names",
+        "initial": [],
+        "type": "names"
+      },
+      "method": {
+        "description": "choose method from options (default depends on component count, count<32=rejspec, count>32=recufast) - 'faster' - one use of FASTER indices (non-recursive) 'recufast' - recursive use of FASTER indices 'adjust' - use the ADJUST toolbox 'extreme_values' - thresholding based on standard deviations, replaces eegthresh() 'abnormal_spectra' - detect abnormal spectra 'blink_template' - detect blink related IC's based on \"blink ERP\" 'recu_blink_tmpl' - recursive use of blink template method.",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "plot": {
+        "description": "boolean, Should quality control figures be plotted?, default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "test_pc": {
+        "description": "scalar, percentage of ICs to test, default = 25",
+        "type": "number",
+        "control": "number",
+        "initial": 0
+      },
+      "outdir": {
+        "description": "output directory",
+        "type": "text"
+      },
+      "iters": {
+        "description": "number of iterations to use in 'recufast' method Default = 5",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "report": {
+        "description": "false or true, produce/save visuals of bad comps Default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "frame_size": {
+        "description": "Frame length for the detection method, defaulting to the EEG sampling rate.",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "comps": {
+        "description": "components to test. Default = all within EEG.icaact; or if empty = eeg_getica()",
+        "type": "numericArray"
+      },
+      "thr": {
+        "description": "[lower upper] standard deviation limit(s). Default = [-2 2]",
+        "type": "numericArray"
+      },
+      "freq_lims": {
+        "description": "[lower upper] frequency limit(s) in Hz. Rows denote multiple frequency bands. Default=[0 2; 20 40]",
+        "type": "numericArray"
+      },
+      "cmpSpcMethod": {
+        "description": "['fft'|'multitaper'] method to compute spectrum. Default='multitaper'",
+        "type": "text"
+      },
+      "std_ratio_thr": {
+        "description": "Threshold on the fraction of outlying frames.",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "adjustarg": {
+        "description": "Artifact classes to detect with ADJUST.",
+        "type": "names"
+      },
+      "epoch": {
+        "description": "Epoch the data before component detection.",
+        "type": "boolean"
+      },
+      "epoch_len_secs": {
+        "description": "Length of detection epochs in seconds.",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      }
+    }
+  },
+  "ctap:detect_bad_epochs": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_detect_bad_epochs.m",
+    "description": "Detect bad quality epochs (requires epoching)",
+    "arguments": {
+      "badchannels": {
+        "description": "Previously detected bad channels to exclude.",
+        "type": "names"
+      },
+      "channelType": {
+        "description": "string or cellstring, A list of channel type strings that specify which channels are to be analyzed, default: 'EEG'",
+        "type": "names"
+      },
+      "channels": {
+        "description": "integer array, A list of channels which should be analyzed, overrides .channelType, default: field does not exist",
+        "label": "Channels",
+        "control": "names",
+        "initial": [],
+        "type": "channels"
+      },
+      "method": {
+        "description": "choose method from options (default depends on channel count, count<32=rejspec, count>32=recufast) - 'recufast' - recursive use of FASTER indices 'eegthresh' - EEGLAB's func, detecting outlier values 'rejspec' - EEGLAB's func, detect abnormal spectra",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "uV_thresh": {
+        "description": "[lower upper] uV amplitude limit(s). Default=[-75 75]",
+        "type": "numericArray"
+      },
+      "report": {
+        "description": "false (def) or true, produce/save visuals of FASTER iters",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "bounds": {
+        "description": "sigma thresholds for bad epoch detection. Default=[-2 2]",
+        "type": "numericArray"
+      },
+      "match_measures": {
+        "description": "FASTER measures to match: amplitude range (ampRange), variance, or channel deviation (chanDev).",
+        "type": "names"
+      },
+      "iters": {
+        "description": "number of iterations to use in 'recufast' method.",
+        "type": "number"
+      },
+      "sec_lim": {
+        "description": "[lower upper] time limit(s) in seconds. Default=[EEG.xmin EEG.xmax]",
+        "type": "numericArray"
+      },
+      "freq_lim": {
+        "description": "[lower upper] frequency limit(s) in Hz. Rows denote multiple frequency bands. Default=[0 2; 20 40]",
+        "type": "numericArray"
+      },
+      "dB_thresh": {
+        "description": "[lower upper] threshold limit(s) in dB. Can be in rows. Default=[50 -50; 25 -100]",
+        "type": "numericArray"
+      },
+      "spec_meth": {
+        "description": "['fft'|'multitaper'] method to compute spectrum Default='multitaper'",
+        "type": "text"
+      },
+      "eventPropertyName": {
+        "description": "string, EEG.event field name",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "eventPropertyValue": {
+        "description": "cell array of eventProperty field values that trigger the exclusion of the epoch i.e. mark it as bad"
+      },
+      "match_logic": {
+        "description": "Function combining threshold tests across measures, such as any or all."
+      },
+      "event": {
+        "description": "Event type that triggers rejection when present in an epoch.",
+        "type": "names"
+      }
+    }
+  },
+  "ctap:detect_bad_segments": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_detect_bad_segments.m",
+    "description": "Detect bad quality segments from continuous data",
+    "arguments": {
+      "badSegmentIDStr": {
+        "description": "string, Event id string for labeling the bad segments detected. default: Cfg.event.badSegment",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "badSegsFile": {
+        "description": "CSV file listing bad segments for the given method.",
+        "type": "text"
+      },
+      "channelType": {
+        "description": "Channel types to analyse.",
+        "type": "names"
+      },
+      "channels": {
+        "description": "cellstring, Channels to include in the analysis, default: EEG.chanlocs.type == 'EEG'",
+        "type": "channels"
+      },
+      "coOcurrencePrc": {
+        "description": "Fraction of channels that must exceed the amplitude limits.",
+        "type": "number",
+        "control": "number",
+        "initial": 0.25
+      },
+      "exclude_channels": {
+        "description": "cellstring, Channels to exclude from the analysis, will include channels marked bad in EEG.CTAP.badchans.detect",
+        "type": "names"
+      },
+      "method": {
+        "description": "string, Method to use, available {'quantileTh'}, default: 'quantileTh'",
+        "type": "text",
+        "control": "text",
+        "initial": "quantileTh"
+      },
+      "normalEEGAmpLimits": {
+        "description": "[1,2] numeric, Normal EEG amplitude limits in muV, If data has been normalized the defaults will fail. default: [-75, 75]",
+        "type": "numericArray"
+      },
+      "plot": {
+        "description": "boolean, Should quality control figures be plotted? default: Cfg.grfx.on",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "tailPercentage": {
+        "description": "Tail probability for the quantile threshold.",
+        "type": "number",
+        "control": "number",
+        "initial": 0.001
+      }
+    }
+  },
+  "ctap:epoch_data": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_epoch_data.m",
+    "description": "Create epochs from events in the dataset",
+    "arguments": {
+      "evtype": {
+        "description": "type of event(s) to lock epochs"
+      },
+      "match": {
+        "description": "string, controls how to match 'evtype' strings to EEG events: 'exact' (default) match complete string 'starts' match if evtype begins the event label 'contains' match if evtype occurs anywhere in event 'ends' match if evtype ends the event label",
+        "label": "Event match",
+        "control": "choice",
+        "initial": "exact",
+        "type": "choice",
+        "choices": [
+          "exact",
+          "starts",
+          "ends",
+          "contains"
+        ]
+      },
+      "method": {
+        "description": "operation to take (Default=regep): 'regep' - epoching to new periodic dummy events 'epoch' - epoching to existing events 'depoc' - make continuous; experimental method",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "timelim": {
+        "description": "negative/positive milliseconds around epoch, Default = [-500 500]",
+        "label": "Epoch window (ms)",
+        "control": "pair",
+        "initial": [
+          -500,
+          500
+        ],
+        "type": "pair"
+      },
+      "erpid": {
+        "description": "ID string for the associated ERP",
+        "type": "text"
+      },
+      "evname": {
+        "description": "type-name of event(s) to lock epochs, Default='X'",
+        "type": "text"
+      },
+      "indices": {
+        "description": "indices of events to lock epochs (for others do >> help pop_epoch)",
+        "type": "numericArray"
+      },
+      "valulim": {
+        "description": "negative/positive latency (points) around epoch, Default = []",
+        "type": "numericArray"
+      },
+      "rmbase": {
+        "description": "remove the baseline (pre-zero mean) Default = 1 (yes)",
+        "type": "flag"
+      },
+      "response": {
+        "description": "an event to consider the response to the lock event If this is not empty, function will calculate response time and add a field to epoch struct to store RT Default = ''"
+      },
+      "verbose": {
+        "description": "Verbosity passed to pop_epoch.",
+        "type": "text"
+      },
+      "name": {
+        "description": "Name of the epoched dataset.",
+        "type": "text"
+      },
+      "epevents": {
+        "description": "Whether to store event information in each epoch.",
+        "type": "text"
+      }
+    }
+  },
+  "ctap:event_agg": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_event_agg.m",
+    "description": "create new events based on groups of old events, for epoch/export",
+    "arguments": {
+      "evtype": {
+        "description": "cell array, [n 1] list of lists describing groups of event types that will be aggregated to values in .newevs"
+      },
+      "make": {
+        "description": "string, controls how to make new events from 'newevs': 'add' (default) add new events with same latency 'relabel' change existing event-type labels",
+        "type": "choice",
+        "control": "choice",
+        "initial": "add",
+        "choices": [
+          "add",
+          "relabel"
+        ]
+      },
+      "match": {
+        "description": "string, controls how to match 'evtype' strings to EEG events: 'exact' (default) match complete string 'starts' match if evtype begins the event label 'contains' match if evtype occurs anywhere in event 'ends' match if evtype ends the event label",
+        "type": "choice",
+        "control": "choice",
+        "initial": "exact",
+        "choices": [
+          "exact",
+          "starts",
+          "ends",
+          "contains"
+        ]
+      },
+      "newevs": {
+        "description": "cell str arr, [n 1] list of strings to use as new labels",
+        "type": "names"
+      },
+      "relabel": {
+        "description": "change existing event-type labels",
+        "type": "choice",
+        "control": "choice",
+        "choices": [
+          "complete",
+          "prepend",
+          "append"
+        ],
+        "initial": "complete"
+      }
+    }
+  },
+  "ctap:event_modify": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_event_modify.m",
+    "description": "A function to modify event codes based on their position in event sequence",
+    "arguments": {
+      "channels": {
+        "description": "Channels to include.",
+        "type": "channels"
+      },
+      "coreFunc": {
+        "description": "Function handle replacing the default event modification function.",
+        "type": "function"
+      },
+      "modTargetCorrect": {
+        "description": "New code for a correctly answered target."
+      },
+      "modTargetIncorrect": {
+        "description": "New code for an incorrectly answered target."
+      },
+      "modTargetNoResp": {
+        "description": "New code for an unanswered target."
+      },
+      "targetCorResp": {
+        "description": "Correct response codes for the target stimuli."
+      },
+      "targetICResp": {
+        "description": "Incorrect response codes for the target stimuli."
+      },
+      "targetNoResp": {
+        "description": "No-response codes for the target stimuli."
+      },
+      "targetStim": {
+        "description": "Target stimulus codes."
+      }
+    }
+  },
+  "ctap:export_data": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_export_data.m",
+    "description": "export EEGLAB-format data as some given type on disk",
+    "arguments": {
+      "DataOrientation": {
+        "description": "Orientation of BrainVision data written by the exporter.",
+        "type": "text"
+      },
+      "lock_event": {
+        "description": "string, name of event type to time-lock an ERP average when exporting a .mul file"
+      },
+      "name": {
+        "description": "string, name of file, default = EEG.setname",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "outdir": {
+        "description": "string, output directory, Default = Cfg.env.paths.exportRoot",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "type": {
+        "description": "string, file type to save as, NO Default: set, gdf, edf, bdf, cfwb, cnt, leda, mul, hdf5",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      }
+    },
+    "required": [
+      "type"
+    ]
+  },
+  "ctap:export_psd": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_export_psd.m",
+    "description": "Exports PSD values into a file for e.g. import into R etc.",
+    "arguments": {
+      "timevar": {
+        "description": "string, Name of variable to use as calculation segment time variable, Possible values are the field names of EEG.event as reported by gather_cseg_metadata(), default: 'latency'",
+        "type": "text",
+        "control": "text",
+        "initial": "latency"
+      }
+    }
+  },
+  "ctap:extract_PSDindices": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_extract_PSDindices.m",
+    "description": "Extract PSD workload/engagement indices.",
+    "arguments": {
+      "eind": {
+        "description": "struct with fields specified by varargins of psd_eind()",
+        "type": "record"
+      },
+      "eindcc": {
+        "description": "struct with fields specified by varargins of psd_eind_cc()",
+        "type": "record"
+      },
+      "entropy": {
+        "description": "struct with fields specified by varargins of psd_entropy()",
+        "type": "record"
+      },
+      "extra_path": {
+        "description": "Subdirectory under the feature output directory.",
+        "type": "text"
+      }
+    }
+  },
+  "ctap:extract_bandpowers": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_extract_bandpowers.m",
+    "description": "Extract PSD band powers from EEG.CTAP.PSD",
+    "arguments": {
+      "extra_path": {
+        "description": "string, another directory level to allow multiple calls in",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "fmax": {
+        "description": "[1,m] numeric, Frequency band ending frequencies in Hz",
+        "type": "numericArray"
+      },
+      "fmin": {
+        "description": "[1,m] numeric, Frequency band starting frequencies in Hz",
+        "type": "numericArray"
+      },
+      "names": {
+        "description": "Labels corresponding to the frequency bands.",
+        "type": "names"
+      }
+    }
+  },
+  "ctap:extract_dataset_info": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_extract_dataset_info.m",
+    "description": "Extract dataset information as features.",
+    "arguments": {}
+  },
+  "ctap:extract_dataset_info2": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_extract_dataset_info2.m",
+    "description": "extract info about EEG file as features",
+    "arguments": {}
+  },
+  "ctap:extract_erp_features": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_extract_erp_features.m",
+    "description": "Extract ERP features from epoched data",
+    "arguments": {
+      "erpDirections": {
+        "description": "(1,k) cellstring of {'pos','neg'}, ERP peak directions",
+        "type": "names"
+      },
+      "erpLabels": {
+        "description": "(1,k) cellstring, ERP identifier strings",
+        "type": "names"
+      },
+      "searchLimits": {
+        "description": "(k,2) numeric, latencies in ms",
+        "type": "matrix"
+      }
+    }
+  },
+  "ctap:extract_signal": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_extract_signal.m",
+    "description": "Exports some non-EEG signals into separate files",
+    "arguments": {
+      "evflds": {
+        "description": "cell, names of EEG event structure fields to export",
+        "type": "names"
+      },
+      "strip": {
+        "description": "boolean, Should the extracted signals be removed from EEG, default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "types": {
+        "description": "cell string array, type names of channels to extract",
+        "type": "names"
+      }
+    }
+  },
+  "ctap:filter_bad_ic": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_filter_bad_ic.m",
+    "description": "FIR filter bad ICA components using firfilt plugin",
+    "arguments": {
+      "badness": {
+        "description": "Restrict filtering to components flagged by matching detection methods.",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "cutoff": {
+        "description": "numeric, high pass filter cutoff frequency in Hz, default: 10",
+        "type": "number",
+        "control": "number",
+        "initial": 10
+      },
+      "filt_type": {
+        "description": "Filter design used for component filtering.",
+        "type": "text",
+        "control": "text",
+        "initial": "fir"
+      },
+      "transBandWidth": {
+        "description": "numeric, transition band width in Hz, default: 1",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "window": {
+        "description": "Window function used to design the FIR filter.",
+        "type": "text",
+        "control": "text",
+        "initial": "hamming"
+      }
+    }
+  },
+  "ctap:filter_blink_ica": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_filter_blink_ica.m",
+    "description": "FIR filter blink related ICA components using firfilt plugin",
+    "arguments": {
+      "cutoff": {
+        "description": "numeric, high pass filter cutoff frequency in Hz, default: 10",
+        "type": "number",
+        "control": "number",
+        "initial": 10
+      },
+      "filt_type": {
+        "description": "Filter design used for component filtering.",
+        "type": "text"
+      },
+      "transBandWidth": {
+        "description": "numeric, transition band width in Hz, default: 1",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "window": {
+        "description": "Window function used to design the FIR filter.",
+        "type": "text"
+      }
+    }
+  },
+  "ctap:filter_design": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_filter_design.m",
+    "description": "filter data with Matlab filter() according to your design",
+    "arguments": {
+      "design": {
+        "description": "pass a predesigned filter readable by Matlab's filter() function (use e.g. 'designfilt' or FDATool). OR build a filter with designfilt() from arguments Default=build from arguments"
+      },
+      "detrend": {
+        "description": "detrend EEG. Set as 'before' to detrend before filtering, or set as 'after' to detrend after filtering. Default=no detrending.",
+        "type": "text"
+      },
+      "hicutoff": {
+        "description": "[1,1] numeric, High end of the pass band in Hz, default: 45",
+        "type": "number",
+        "control": "number",
+        "initial": 45
+      },
+      "locutoff": {
+        "description": "[1,1] numeric, Low end of the pass band in Hz, default: 1",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "order": {
+        "description": "Filter order passed to designfilt.",
+        "type": "number"
+      },
+      "response": {
+        "description": "Filter response passed to designfilt, such as bandpassiir.",
+        "type": "text"
+      }
+    }
+  },
+  "ctap:fir_filter": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_fir_filter.m",
+    "description": "FIR filter data using firfilt plugin (pop_eegfiltnew.m)",
+    "arguments": {
+      "filtorder": {
+        "description": "[1,1] integer, Filter order, default: [] i.e. order set by the filtering function",
+        "label": "Filter order",
+        "control": "number",
+        "initial": 100,
+        "type": "optionalInteger"
+      },
+      "hicutoff": {
+        "description": "[1,1] numeric, High end of the pass band in Hz, default: []",
+        "label": "High cutoff (Hz)",
+        "control": "cutoff",
+        "initial": [],
+        "type": "optionalNumber"
+      },
+      "locutoff": {
+        "description": "[1,1] numeric, Low end of the pass band in Hz, default: []",
+        "label": "Low cutoff (Hz)",
+        "control": "cutoff",
+        "initial": [],
+        "type": "optionalNumber"
+      },
+      "minphase": {
+        "description": "[1,1] numeric, Make the filter scalar boolean minimum-phase converted causal filter, allowed values: {0,1}, default: 0",
+        "label": "Minimum phase",
+        "control": "flag",
+        "initial": 0,
+        "type": "flag"
+      },
+      "plotfreqz": {
+        "description": "[1,1] integer, Plot filter's frequency and phase response?, allowed values: {0, 1}, default: 0 (does not plot)",
+        "type": "flag",
+        "control": "flag",
+        "initial": 0
+      },
+      "revfilt": {
+        "description": "[1,1] integer, Invert filter from bandpass to notch filter?, allowed values: {0,1}, default: 0 (bandpass)",
+        "label": "Invert filter",
+        "control": "flag",
+        "initial": 0,
+        "type": "flag"
+      },
+      "usefftfilt": {
+        "description": "Use FFT-based filtering.",
+        "type": "flag"
+      }
+    },
+    "nonemptyOneOf": [
+      "locutoff",
+      "hicutoff"
+    ]
+  },
+  "ctap:fir_notchfilter": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_fir_notchfilter.m",
+    "description": "FIR notch filter data using firfilt plugin (pop_eegfiltnew.m)",
+    "arguments": {
+      "filtorder": {
+        "description": "[1,1] integer, Filter order, default: [] i.e. order set by the filtering function",
+        "type": "optionalInteger"
+      },
+      "hicutoff": {
+        "description": "[1,1] numeric, High end of the pass band in Hz, default: []",
+        "type": "optionalNumber"
+      },
+      "locutoff": {
+        "description": "[1,1] numeric, Low end of the pass band in Hz, default: []",
+        "type": "optionalNumber"
+      },
+      "minphase": {
+        "description": "[1,1] numeric, Make the filter scalar boolean minimum-phase converted causal filter, allowed values: {0,1}, default: 0",
+        "type": "flag",
+        "control": "flag",
+        "initial": 0
+      },
+      "plotfreqz": {
+        "description": "[1,1] integer, Plot filter's frequency and phase response?, allowed values: {0, 1}, default: 0 (does not plot)",
+        "type": "flag",
+        "control": "flag",
+        "initial": 0
+      },
+      "revfilt": {
+        "description": "[1,1] integer, Invert filter from bandpass to notch filter?, allowed values: {0,1}, default: 1 (notch)",
+        "type": "flag",
+        "control": "flag",
+        "initial": 1
+      }
+    },
+    "nonemptyOneOf": [
+      "locutoff",
+      "hicutoff"
+    ]
+  },
+  "ctap:generate_cseg": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_generate_cseg.m",
+    "description": "Generate calculation segments",
+    "arguments": {
+      "END_EVTS": {
+        "description": "cell string array or string, name(s) of end-event(s)",
+        "type": "names"
+      },
+      "LOCK_EVTS": {
+        "description": "cell string array or string, name(s) of lock-event(s)",
+        "type": "names"
+      },
+      "TILESxEV": {
+        "description": "[1,1] numeric, number of event tiles per lock-event",
+        "type": "number",
+        "control": "number",
+        "initial": 0
+      },
+      "csegEvent": {
+        "description": "string, Event type string for the events, default: 'cseg'",
+        "type": "text",
+        "control": "text",
+        "initial": "cseg"
+      },
+      "regev": {
+        "description": "boolean, Create regular events. If not, create event-locked csegs default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "evLength": {
+        "description": "[1,1] numeric, Event length in seconds, default = 5",
+        "type": "number"
+      },
+      "evOverlap": {
+        "description": "[1,1] numeric, Event overlap percentage [0..1], default = 0",
+        "type": "number"
+      },
+      "startAt": {
+        "description": "str, Event type string for an event that is to be considered time zero when adding the events",
+        "type": "text"
+      },
+      "stopAt": {
+        "description": "str, Event type string for an event that is to be considered end of generation range",
+        "type": "text"
+      }
+    }
+  },
+  "ctap:generate_cseg_clump": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_generate_cseg_clump.m",
+    "description": "Generate calculation segments \"clumped\" together",
+    "arguments": {
+      "csegEvent": {
+        "description": "string, Event type string for the events, default: 'cseg'",
+        "type": "text",
+        "control": "text",
+        "initial": "cseg"
+      },
+      "guideEvent": {
+        "description": "string, Event type string of events specifying time ranges to which the cseg events are to be added",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "segmentLength": {
+        "description": "[1,1] numeric, cseg length in sec, default: 5",
+        "type": "number",
+        "control": "number",
+        "initial": 2
+      },
+      "segmentOverlap": {
+        "description": "[1,1] numeric, cseg overlap in precentage, value range [0...1], default: 0",
+        "type": "number",
+        "control": "number",
+        "initial": 0
+      },
+      "evLength": {
+        "description": "[1,1] numeric, Event length in seconds, default = 5",
+        "type": "number"
+      },
+      "evOverlap": {
+        "description": "[1,1] numeric, Event overlap percentage [0..1], default = 0",
+        "type": "number"
+      },
+      "startAt": {
+        "description": "str, Event type string for an event that is to be considered time zero when adding the events",
+        "type": "text"
+      },
+      "stopAt": {
+        "description": "str, Event type string for an event that is to be considered end of generation range",
+        "type": "text"
+      }
+    },
+    "required": [
+      "guideEvent"
+    ]
+  },
+  "ctap:interp_chan": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_interp_chan.m",
+    "description": "Interpolate given OR inferred channels",
+    "arguments": {
+      "channels": {
+        "description": "struct OR cell string array OR vector, chanlocs structure OR names OR indices of channels to interpolate default: if present, CTAP_interp_chan uses original chanlocs structure given by CTAP_load_chanlocs or CTAP_tidy_chanlocs. Else: if present, names in 'EEG.CTAP.badchans.detect.chans' Else: if present, names in 'EEG.CTAP.badchans.(any method).chans' Else: error is thrown."
+      },
+      "method": {
+        "description": "string, Method to use, see eeg_interp() for details, default: spherical",
+        "type": "text",
+        "control": "text",
+        "initial": "spherical"
+      },
+      "missing_types": {
+        "description": "cellstring, channel types to find in urchanlocs if select = 'missing', default = {'EEG','EOG','REF'}",
+        "type": "names"
+      },
+      "select": {
+        "description": "string, how to select channels to interpolate, can be: 'given' exactly as given in 'channels' argument 'missing' check current channels against originals 'bad' use the record of detected bad channels in EEG.CTAP default = 'missing'",
+        "type": "text",
+        "control": "text",
+        "initial": "bad"
+      }
+    }
+  },
+  "ctap:load_chanlocs": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_load_chanlocs.m",
+    "description": "Load channel locations",
+    "arguments": {
+      "cnv_coords": {
+        "description": "logical, call EEGLAB's 'convertlocs' to convert coordinates default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "field": {
+        "description": "cell array of {'index' 'field' 'value'} string triples. Indices should be within range of available channels. Labels and other fields can be (carefully) defined by user. Types should be three letter codes, EEG, EOG, ECG, REF, etc For example: {'1:128' 'type' 'EEG'}, {'129' 'labels' 'HEOG1'} If empty, no field assignment action is taken default: {}"
+      },
+      "file": {
+        "description": "string, full filename pointing to a channel locations file, default = get chanlocs matching EEG, from CTAP 'res' folder",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "filetype": {
+        "description": "string, file extension denoting type of chanlocs; If ext is not supported, input is set to custom, with given format default: derived from 'locs' file extension",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "format": {
+        "description": "cell string array, IF .filetype = custom THEN format required, default: throws error"
+      },
+      "index_match": {
+        "description": "optional, true|false, if any channels are not matched by label, match by index instead. Default = true",
+        "label": "Match channels by index",
+        "control": "boolean",
+        "initial": false,
+        "type": "boolean"
+      },
+      "opt_centre": {
+        "description": "logical, call EEGLAB's 'chancenter' to auto-optimise centre default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "overwrite": {
+        "description": "Overwrite existing results.",
+        "label": "Overwrite channel locations",
+        "control": "boolean",
+        "initial": false,
+        "type": "boolean"
+      },
+      "skiplines": {
+        "description": "integer, number header lines for custom chanlocs default: 1",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "tidy": {
+        "description": "cell array of {'fieldname' 'value'} string pairs. channels with 'fieldname' matching 'value' will be deleted. For example: {'type' 'ECG'}, {'labels' ''} removes channels of ECG data, and channels with empty label. If empty, no channel tidy action is taken default: {}"
+      },
+      "topoplot": {
+        "description": "logical, call EEGLAB's 'topoplot' to save a 2D fig of chanlocs default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "assist": {
+        "description": "Inspect the channel location file to determine its format.",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "delchan": {
+        "description": "Indices to remove from the imported location file.",
+        "type": "numericArray"
+      },
+      "writelabel": {
+        "description": "optional, true|false, overwrite label. Default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "writeblank": {
+        "description": "optional, true|false, if an eloc field is blank, should it overwrite the corresponding field? Default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "partial_match": {
+        "description": "optional, true|false, if a channel has no exact-label match, find partial label match instead. Default = true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "dist_match": {
+        "description": "optional, true|false, if channel has no exact-/partial-label match, find unique closest label instead. Default = true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      }
+    }
+  },
+  "ctap:load_data": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_load_data.m",
+    "description": "Load data into CTAP",
+    "arguments": {
+      "physiodata": {
+        "description": "Recording path from the measurement configuration.",
+        "type": "text"
+      },
+      "type": {
+        "description": "string, Data type, default: '' which uses filename extension as the data type. Use .type='neurone' if MC.physiodata contains NeurOne data folders instead of traditional files.",
+        "label": "EEG file extension",
+        "control": "text",
+        "initial": ".set",
+        "type": "text"
+      }
+    }
+  },
+  "ctap:load_events": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_load_events.m",
+    "description": "Load events into EEG",
+    "arguments": {
+      "handle": {
+        "description": "function handle, Function handle to a custom function to load events with, function should be of type [EEG, ~] = function(EEG, eventfile, varargin)",
+        "type": "function"
+      },
+      "log_ext": {
+        "description": "File extensions to search for when locating the event log.",
+        "type": "names"
+      },
+      "method": {
+        "description": "string, Loading method, allowed values {'handle','presentation','importevent'}, For .method='handle' also field .handle is needed. default: 'importevent'",
+        "type": "choice",
+        "control": "choice",
+        "initial": "importevent",
+        "choices": [
+          "handle",
+          "presentation",
+          "importevent"
+        ]
+      },
+      "src": {
+        "description": "Event source file, directory, or EEG.event.",
+        "type": "names"
+      }
+    },
+    "requiredWhen": {
+      "method": {
+        "handle": [
+          "handle"
+        ]
+      }
+    }
+  },
+  "ctap:normalize_data": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_normalize_data.m",
+    "description": "Center and scale EEG data",
+    "arguments": {
+      "center": {
+        "description": "logical, Apply centering?, default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "scale": {
+        "description": "logical, Apply scaling?, default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      }
+    }
+  },
+  "ctap:parse_blocks": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_parse_blocks.m",
+    "description": "Parse block information if available.",
+    "arguments": {
+      "use_blocks": {
+        "description": "string or [1 n] numeric, define which blocks to use, default: 'all' [1], number of blocks starting from block 1 [i:k], range of blocks [1 k<=n], some selection of blocks"
+      }
+    }
+  },
+  "ctap:peek_data": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_peek_data.m",
+    "description": "Inspect raw and independent-component data at selected times and save statistics and plots.",
+    "arguments": {
+      "channels": {
+        "description": "cellstr array, chanlocs labels or type, default: 'EEG'",
+        "type": "channels"
+      },
+      "hists": {
+        "description": "scalar, square number histograms per figure, default: 16",
+        "type": "number",
+        "control": "number",
+        "initial": 16
+      },
+      "logStats": {
+        "description": "logical, compute stats for whole data, default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "makePeeks": {
+        "description": "logical, make individual peeks at all? Default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "numpeeks": {
+        "description": "numeric, number of randomly generated peeks, default: 10",
+        "type": "number",
+        "control": "number",
+        "initial": 10
+      },
+      "overwrite": {
+        "description": "logical, wipe existing output from prior peek_data runs, default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "peekStats": {
+        "description": "logical, compute stats for each peek, default: false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "peekevent": {
+        "description": "cellstr array, event name(s) to base peek windows on",
+        "type": "names"
+      },
+      "peekindex": {
+        "description": "vector, index of peekevents to use as peek windows, NOTE: .peekevent must be defined default: uniform distribution of 10",
+        "type": "numericArray"
+      },
+      "plotAllPeeks": {
+        "description": "logical, Plot all peeks or 1 random one?, default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "plotEEG": {
+        "description": "logical, Plot EEG data?, default: Cfg.grfx.on",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "plotEEGHist": {
+        "description": "logical, Plot EEG histogram?, default: Cfg.grfx.on",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "plotICA": {
+        "description": "logical, Plot ICA components?, default: Cfg.grfx.on",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "savePeekData": {
+        "description": "logical, Save EEG data from each peek, default: false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "savePeekICA": {
+        "description": "logical, Save IC values from each peek, default: false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "secs": {
+        "description": "numeric, seconds to plot from min to max, default: 0 16",
+        "type": "numericArray"
+      }
+    }
+  },
+  "ctap:plot_ERP": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_plot_ERP.m",
+    "description": "Plot ERP of epoched data and export data to HDF5",
+    "arguments": {
+      "channels": {
+        "description": "Channels to include.",
+        "type": "channels"
+      },
+      "ylim": {
+        "description": "Vertical limits for the ERP plot.",
+        "type": "numericArray"
+      }
+    }
+  },
+  "ctap:reject_data": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_reject_data.m",
+    "description": "Reject detected bad channels, components, epochs or segments.",
+    "arguments": {
+      "method": {
+        "description": "string, Which rejection to make, allowed values {'badchans', 'badepochs','badsegev','badcomps','autoselect'}, default: 'autoselect' which automatically selects first valid detection for removal.",
+        "type": "text",
+        "control": "text",
+        "initial": "autoselect"
+      },
+      "plot": {
+        "description": "boolean, Should quality control (QC) figures be plotted?, default: Cfg.grfx.on",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      }
+    }
+  },
+  "ctap:reref_data": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_reref_data.m",
+    "description": "Rereference data",
+    "arguments": {
+      "keepref": {
+        "description": "Keep the former reference channel when rereferencing.",
+        "type": "text"
+      },
+      "reference": {
+        "description": "cell of strings, List of reference channel names, default: Cfg.eeg.reference",
+        "type": "channels"
+      }
+    }
+  },
+  "ctap:resample_data": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_resample_data.m",
+    "description": "Resample data",
+    "arguments": {
+      "df": {
+        "description": "double, anti-aliasing filter transition bandwidth (pi rad/sample) default: 0.2",
+        "type": "number",
+        "control": "number",
+        "initial": 0.2
+      },
+      "fc": {
+        "description": "double, anti-aliasing filter cutoff (pi rad / sample) default: 0.9",
+        "type": "number",
+        "control": "number",
+        "initial": 0.9
+      },
+      "newsrate": {
+        "description": "scalar, value to resample towards, default: EEG.srate / 2",
+        "type": "number",
+        "control": "number",
+        "initial": 0
+      },
+      "sratemul": {
+        "description": "scalar, value to multiply existing srate by default: 1 / 2",
+        "type": "number",
+        "control": "number",
+        "initial": 0
+      }
+    }
+  },
+  "ctap:run_ica": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_run_ica.m",
+    "description": "Run ICA decompositions",
+    "arguments": {
+      "channelTypes": {
+        "description": "cellstring, List of channel types to include, default:  {'EEG'  'EOG'}",
+        "label": "Channel types",
+        "control": "names",
+        "initial": [],
+        "type": "names"
+      },
+      "channels": {
+        "description": "Channels to include.",
+        "label": "Channels",
+        "control": "names",
+        "initial": [],
+        "type": "names"
+      },
+      "filter": {
+        "description": "Filter parameters applied to a copy of the EEG before ICA."
+      },
+      "method": {
+        "description": "string, ICA method to use, default: 'fastica'",
+        "type": "text",
+        "control": "text",
+        "initial": "fastica"
+      },
+      "overwrite": {
+        "description": "logical, Should existing ICA decomposition be overwritten? default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "plot": {
+        "description": "logical, Should quality control figures be plotted, default: Cfg.grfx.on",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "numprocs": {
+        "description": "Number of processes for AMICA.",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "max_threads": {
+        "description": "Maximum threads per AMICA process.",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "maxiter": {
+        "description": "Maximum ICA iterations.",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "num_models": {
+        "description": "Number of AMICA models.",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      },
+      "num_mix_comps": {
+        "description": "Number of mixture components in each source model.",
+        "type": "number",
+        "control": "number",
+        "initial": 1
+      }
+    }
+  },
+  "ctap:select_data": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_select_data.m",
+    "description": "A wrapper to call pop_select()",
+    "arguments": {
+      "channel": {
+        "description": "Include channels by name or index.",
+        "type": "channels"
+      },
+      "nochannel": {
+        "description": "Exclude channels by name or index.",
+        "type": "channels"
+      },
+      "nopoint": {
+        "description": "Exclude sample intervals.",
+        "label": "Exclude sample intervals",
+        "control": "matrix",
+        "initial": [
+          [
+            1,
+            2
+          ]
+        ],
+        "type": "matrix"
+      },
+      "notime": {
+        "description": "Exclude time intervals in seconds.",
+        "label": "Exclude time intervals (s)",
+        "control": "matrix",
+        "initial": [
+          [
+            0,
+            1
+          ]
+        ],
+        "type": "matrix"
+      },
+      "notrial": {
+        "description": "Exclude trials by index.",
+        "type": "numericArray"
+      },
+      "point": {
+        "description": "Include sample intervals.",
+        "label": "Include sample intervals",
+        "control": "matrix",
+        "initial": [
+          [
+            1,
+            2
+          ]
+        ],
+        "type": "matrix"
+      },
+      "rmtime": {
+        "description": "Time interval to remove in seconds.",
+        "type": "matrix"
+      },
+      "time": {
+        "description": "Include time intervals in seconds.",
+        "label": "Include time intervals (s)",
+        "control": "matrix",
+        "initial": [
+          [
+            0,
+            1
+          ]
+        ],
+        "type": "matrix"
+      },
+      "trial": {
+        "description": "Include trials by index.",
+        "type": "numericArray"
+      }
+    }
+  },
+  "ctap:select_evdata": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_select_evdata.m",
+    "description": "Select a subset of continuous EEG data based on events",
+    "arguments": {
+      "covertype": {
+        "description": "string, coverage of points around events, default: '' 'total' - select (1st evt + duration1) to (last evt + duration2) 'longest' - find x=longest gap between events, select 1st-x to last+x 'own' - use each event's own duration field, if exists 'next' - set evt duration = offset from next event; select by durations 'fixed' - use a fixed duration given by Arg.duration = [min max] 'pairs' - use 'evtype' to name 2 events to mark start & end of segments Event names can be in field 'type' or any other field, chosen using 'evfield'. See sbf_get_pair_lats() for pair matching behaviour",
+        "type": "choice",
+        "choices": [
+          "total",
+          "longest",
+          "own",
+          "next",
+          "fixed",
+          "pairs"
+        ],
+        "control": "choice",
+        "initial": "total"
+      },
+      "duration": {
+        "description": "[1 2] numeric, Fixed millisec duration around selected events, default: min, max = minus/plus zero second, i.e. -+0",
+        "type": "pair"
+      },
+      "evfield": {
+        "description": "string, choose an event field to search for 'evtype' default: 'type'",
+        "type": "text",
+        "control": "text",
+        "initial": "type"
+      },
+      "evtype": {
+        "description": "string, event type to select, default: 'all'"
+      },
+      "match_fun": {
+        "description": "string, option to match evtype in 'pairs' mode, choose from startsWith, endsWith, or regexp default: strcmp",
+        "type": "text"
+      },
+      "select": {
+        "description": "true/false, keep the data covered by designated events, or remove it",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "strict_pair": {
+        "description": "logical scalar, for 'pairs' covertype, if true: take only strict pairs from the starts and ends lists; if false & #starts > #ends: allow one more start to run to end of data default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      }
+    }
+  },
+  "ctap:tidy_chanlocs": {
+    "kind": "step",
+    "source": "ctap/src/core/CTAP_tidy_chanlocs.m",
+    "description": "Edit EEG.chanlocs structure",
+    "arguments": {
+      "tidy": {
+        "description": "logical, If true, channels with an empty type will be deleted, default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": true
+      },
+      "types": {
+        "description": "cell array of {'index' 'type'} string pairs OR a struct with channel names in .channelNames and type in .type (see example). Indices should be within range of available EEG channels. Types should be three letter codes, EEG, EOG, ECG, REF, etc For example: {'1:128' 'EEG'},{'129:130' 'ECG'} OR .types(1).type = 'EEG'; .types(1).channelNames = {'Fp1','Fp2','F7','F3','Fz','F4'}; .types(2).type = 'EOG'; .types(2).channelNames = {'heogl','heogr','veogu','veogd'};"
+      }
+    },
+    "required": [
+      "types"
+    ]
+  },
+  "ctap:sweep": {
+    "kind": "step",
+    "source": "ctap/src/pipeline/CTAP_sweep.m",
+    "description": "A CTAP wrapper function for HYDRA-parameter sweeping",
+    "arguments": {
+      "SWPipe": {
+        "description": "Functions in the pipeline used for the parameter sweep."
+      },
+      "SWPipeParams": {
+        "description": "Parameters for functions in the sweep pipeline."
+      },
+      "choose_result": {
+        "description": "Rule used to choose the sweep result.",
+        "type": "text"
+      },
+      "figVisible": {
+        "description": "Visibility of sweep figures.",
+        "type": "text"
+      },
+      "function": {
+        "description": "Target function whose parameter is swept.",
+        "type": "text"
+      },
+      "overwrite": {
+        "description": "Overwrite existing results.",
+        "type": "boolean"
+      },
+      "sweep_param": {
+        "description": "Name of the parameter to sweep.",
+        "type": "text"
+      },
+      "turn_off_QC": {
+        "description": "Disable quality control during the sweep.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "function",
+      "sweep_param"
+    ],
+    "argumentNamedBy": "sweep_param"
+  },
+  "ctap:hydra_badseg": {
+    "kind": "step",
+    "source": "ctap/templates/HYDRA_branching_example/CTAP_hydra_badseg.m",
+    "description": "sweep the provided value range and decide the best parameter",
+    "arguments": {
+      "method": {
+        "description": "string/char",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "values": {
+        "description": "numerical array",
+        "type": "numericArray"
+      }
+    }
+  },
+  "ctap:hydra_blink": {
+    "kind": "step",
+    "source": "ctap/templates/HYDRA_branching_example/CTAP_hydra_blink.m",
+    "description": "sweep the provided value range and decide the best parameter",
+    "arguments": {
+      "method": {
+        "description": "string/char",
+        "type": "text"
+      },
+      "values": {
+        "description": "numerical array",
+        "type": "numericArray"
+      }
+    }
+  },
+  "ctap:hydra_chan": {
+    "kind": "step",
+    "source": "ctap/templates/HYDRA_branching_example/CTAP_hydra_chan.m",
+    "description": "sweep the provided value range and decide the best parameter",
+    "arguments": {
+      "method": {
+        "description": "string/char",
+        "type": "text"
+      },
+      "values": {
+        "description": "numerical array",
+        "type": "numericArray"
+      }
+    }
+  },
+  "ctap:hydra_prepare": {
+    "kind": "step",
+    "source": "ctap/templates/HYDRA_branching_example/CTAP_hydra_prepare.m",
+    "description": "Generate synthetic data",
+    "arguments": {}
+  },
+  "ctap:pipeline_looper": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/CTAP_pipeline_looper.m",
+    "description": "Loops over the functions defined in Cfg.pipe.stepSets",
+    "positional": [
+      "Cfg"
+    ],
+    "arguments": {
+      "Cfg": {
+        "description": "struct, pipe configuration structure, see specifications above"
+      },
+      "debug": {
+        "description": "logical, runs pipe without try-catch wrapper. Errors from core functions will crash the batch. default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "overwrite": {
+        "description": "logical, if false, checks each stepSet for existing .set file - will skip a stepSet instead of overwriting older file. default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "trackfail": {
+        "description": "logical, if true, will save data from a failed stepSet, with file-suffix '_BAD_FILE', for later examination. Such files are deleted on subsequent *successful* passes of this stepSet default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "parafor": {
+        "description": "Run the processing loop in parallel.",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      }
+    }
+  },
+  "ctap:pipeline_brancher": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/CTAP_pipeline_brancher.m",
+    "description": "Branches the pipes defined in pipeArr",
+    "positional": [
+      "Cfg",
+      "pipeArr"
+    ],
+    "arguments": {
+      "Cfg": {
+        "description": "struct, pipe configuration structure, see specifications above"
+      },
+      "pipeArr": {
+        "description": "function handle array, specifies the pipe-config functions"
+      },
+      "runPipes": {
+        "description": "[1 n] numeric, indices of pipes to process, default = 1:end"
+      },
+      "debug": {
+        "description": "boolean, see CTAP_pipeline_looper, default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "overwrite": {
+        "description": "boolean, see CTAP_pipeline_looper, default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      }
+    }
+  },
+  "ctap:postproc_brancher": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/CTAP_postproc_brancher.m",
+    "description": "Applies a post-processing function to pipes in pipeArr",
+    "positional": [
+      "Cfg",
+      "dynFunc",
+      "dfArgs",
+      "pipeArr"
+    ],
+    "arguments": {
+      "Cfg": {
+        "description": "struct, pipe configuration structure, see specifications above"
+      },
+      "dynFunc": {
+        "description": "function handle, specifies the user-defined function to execute at each pipe in pipeArr. Must implement the interface dynFunc(Cfg, varargin)"
+      },
+      "dfArgs": {
+        "description": "cell array, name-value pair arguments to pass to 'dynFunc'"
+      },
+      "pipeArr": {
+        "description": "function handle array, specifies the pipe-config functions"
+      },
+      "runPipes": {
+        "description": "[1 n] numeric, indices of pipes to process, default = 1:end"
+      },
+      "dbg": {
+        "description": "boolean, see CTAP_pipeline_looper",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      }
+    }
+  },
+  "ctap:gather_pipe_rejections": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/CTAP_gather_pipe_rejections.m",
+    "description": "Aggregate per-subject rejection tables and optionally write the combined table.",
+    "positional": [
+      "Cfg"
+    ],
+    "arguments": {
+      "Cfg": {
+        "description": "struct, configuration struct from a pipeline"
+      },
+      "write": {
+        "description": "logical, write the table to a file Default: true",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      }
+    }
+  },
+  "ctap:branchedpipe_looper": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/CTAP_branchedpipe_looper.m",
+    "description": "Loops over the functions defined in Cfg.pipe.stepSets",
+    "positional": [
+      "Cfg"
+    ],
+    "arguments": {
+      "Cfg": {
+        "description": "struct, pipe configuration structure, see specifications above"
+      },
+      "debug": {
+        "description": "boolean, runs pipe without try-catch wrapper. Errors from core functions will crash the batch. default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "overwrite": {
+        "description": "boolean, if false, checks each stepSet for existing .set file - will skip a stepSet instead of overwriting older file. default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "trackfail": {
+        "description": "boolean, if true, will save data from a failed stepSet, with file-suffix '_BAD_FILE', for later examination. Such files are deleted on subsequent *successful* passes of this stepSet default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      }
+    }
+  },
+  "ctap:param_sweep": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/CTAP_param_sweep.m",
+    "description": "Sweep the specified parameter range for a function and dataset.",
+    "positional": [
+      "Cfg"
+    ],
+    "arguments": {
+      "Cfg": {
+        "description": "struct, pipe configuration structure, see specifications above"
+      },
+      "debug": {
+        "description": "boolean, runs parameter sweep without try-catch wrapper. Errors from called functions will crash the batch. default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      }
+    }
+  },
+  "ctap:ctap_auto_config": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/manage_Cfg/ctap_auto_config.m",
+    "description": "Configure paths, conventions and function parameters for the analysis pipeline.",
+    "positional": [
+      "Cfg",
+      "fun_args"
+    ],
+    "arguments": {
+      "Cfg": {
+        "description": "CTAP configuration structure."
+      },
+      "fun_args": {
+        "description": "struct, user-defined parameters for the function calls specified in the pipebatch script. See above for specifications"
+      }
+    }
+  },
+  "ctap:cfg_validate_MC_paths": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/manage_Cfg/cfg_validate_MC_paths.m",
+    "description": "check and fix the data paths (useful if paths were hardcoded and incorrect)",
+    "positional": [
+      "MC",
+      "data_root"
+    ],
+    "arguments": {
+      "MC": {
+        "description": "Measurement configuration with subject and recording metadata."
+      },
+      "data_root": {
+        "description": "Directory used to repair measurement file paths."
+      }
+    }
+  },
+  "ctap:get_meas_cfg_MC": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/manage_Cfg/get_meas_cfg_MC.m",
+    "description": "A wrapper to read measurement config data from a given source",
+    "positional": [
+      "Cfg",
+      "srcfile"
+    ],
+    "arguments": {
+      "Cfg": {
+        "description": "CTAP configuration structure."
+      },
+      "srcfile": {
+        "description": "char, path to a spreadsheet, sqlite, or directory to read MC"
+      },
+      "sbj_filt": {
+        "description": "cell | vector | string, some index of subjects to choose, default = returns all available"
+      },
+      "ssn_filt": {
+        "description": "cell | vector | string, some index of sessions to choose, default = returns all available"
+      },
+      "meas_filt": {
+        "description": "cell | vector | string, string matching measurements to be selected default = returns all available"
+      },
+      "eeg_ext": {
+        "description": "char, file-type of the EEG data if using directory as 'srcfile' default = ''",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "fname_filt": {
+        "description": "char, string to require in the filenames to be selected default = returns all available",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "subject": {
+        "description": "[1,m] cell of strings, Subject id strings for 'file_arr'"
+      },
+      "subjectnr": {
+        "description": "[1,m] integer, Numeric ids for subjects"
+      },
+      "sex": {
+        "description": "Sex of each subject."
+      },
+      "age": {
+        "description": "Age of each subject."
+      },
+      "session": {
+        "description": "[1,m] cell of strings, Session id strings"
+      },
+      "measurement": {
+        "description": "[1,m] cell of strings, Measurement id strings"
+      },
+      "recurse": {
+        "description": "Search subdirectories for matching recordings.",
+        "type": "boolean"
+      }
+    }
+  },
+  "ctap:ten20biosemi": {
+    "kind": "job",
+    "source": "ctap/res/ten20biosemi.m",
+    "description": "Convert 10-20 system channel labels to Biosemi 1-128 numbers",
+    "positional": [
+      "label"
+    ],
+    "arguments": {
+      "label": {
+        "description": "10-20 system channel label (string or char), or cell array of labels"
+      }
+    }
+  },
+  "ctap:export_features_CTAP2": {
+    "kind": "job",
+    "source": "ctap/src/core/export_features_CTAP2.m",
+    "description": "Export of CTAP study-level features into a text file",
+    "positional": [
+      "id",
+      "featureIDArr",
+      "measFilt",
+      "MC",
+      "Cfg"
+    ],
+    "arguments": {
+      "id": {
+        "description": "string, Result csv file name (without \".csv\")",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "featureIDArr": {
+        "description": "[1,M] cell of strings, Names of the feature collections to export. Available values are the subfolder names in Cfg.env.paths.featuresRoot."
+      },
+      "measFilt": {
+        "description": "struct, Filter that defines a subset of measurements to load. struct([]) loads all available measurements."
+      },
+      "MC": {
+        "description": "struct, Subject and measurement metadata struct"
+      },
+      "Cfg": {
+        "description": "struct, CTAP configuration structure"
+      }
+    }
+  },
+  "ctap:export_features_CTAP": {
+    "kind": "postprocess",
+    "source": "ctap/src/utils/ctapeeg/export_features_CTAP.m",
+    "description": "Export data into sqlite or csv database",
+    "arguments": {
+      "database": {
+        "description": "string, Result csv file name (without \".csv\")",
+        "type": "text",
+        "control": "text",
+        "initial": ""
+      },
+      "features": {
+        "description": "[1,M] cell of strings, Names of the feature collections to export. Available values are the subfolder names in Cfg.env.paths.featuresRoot.",
+        "type": "names"
+      },
+      "debug": {
+        "description": "boolean, run with or without try-catch wrapper default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "overwrite": {
+        "description": "boolean, if false, check for existing db file and skip instead of overwriting older file. default = false",
+        "type": "boolean",
+        "control": "boolean",
+        "initial": false
+      },
+      "srcFilt": {
+        "description": "cell string array, directory names to export features from",
+        "type": "names"
+      }
+    },
+    "required": [
+      "database",
+      "features"
+    ]
+  },
+  "ctapinputs:scale": {
+    "kind": "step",
+    "description": "Multiply each input sample by a scale factor.",
+    "arguments": {
+      "factor": {
+        "description": "Multiplier applied to each sample.",
+        "control": "number",
+        "label": "Scale factor",
+        "initial": 1,
+        "type": "number"
+      }
+    },
+    "required": [
+      "factor"
+    ]
+  },
+  "ctap:path2measconf": {
+    "kind": "job",
+    "source": "ctap/src/utils/measurement_config/path2measconf.m",
+    "description": "A wrapper for quick usage of filearr2measconf()",
+    "positional": [
+      "filepath",
+      "filepattern"
+    ],
+    "arguments": {
+      "filepath": {
+        "description": "Directory containing recording files."
+      },
+      "filepattern": {
+        "description": "Filename pattern to match, such as *.set."
+      }
+    }
+  },
+  "ctap:cfg_create_branch_paths": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/manage_Cfg/cfg_create_branch_paths.m",
+    "description": "determine source and savepaths for a branched pipe",
+    "positional": [
+      "ctapRoot",
+      "id",
+      "srcid",
+      "srcix"
+    ],
+    "arguments": {
+      "ctapRoot": {
+        "description": "string, Root directory of CTAP results"
+      },
+      "id": {
+        "description": "string, Analysis branch id"
+      },
+      "srcid": {
+        "description": "string, special definition of a relative source"
+      },
+      "srcix": {
+        "description": "scalar, source to select from multiple 'srcid's, default=1",
+        "optional": true
+      }
+    }
+  },
+  "ctap:get_measurement_id": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/manage_Cfg/get_measurement_id.m",
+    "description": "Return case names for the measurements matching a filter.",
+    "positional": [
+      "MC",
+      "Filt"
+    ],
+    "arguments": {
+      "MC": {
+        "description": "Measurement configuration with subject and recording metadata."
+      },
+      "Filt": {
+        "description": "Fields and values used to select measurement cases."
+      }
+    }
+  },
+  "ctap:pipeline_sweeper": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/CTAP_pipeline_sweeper.m",
+    "description": "Parameter sweep for a short pipe",
+    "positional": [
+      "EEGin",
+      "Pipe",
+      "PipeParams",
+      "Cfg",
+      "SweepParams"
+    ],
+    "arguments": {
+      "EEGin": {
+        "description": "struct, EEGLAB dataset"
+      },
+      "Pipe": {
+        "description": "function handle array, specifies the pipe funtions"
+      },
+      "PipeParams": {
+        "description": "struct, Parameters for pipe functions"
+      },
+      "Cfg": {
+        "description": "CTAP configuration structure."
+      },
+      "SweepParams": {
+        "description": "struct, What to sweep"
+      }
+    }
+  },
+  "ctap:export_features": {
+    "kind": "job",
+    "source": "ctap/src/utils/ctapeeg/CTAP_export_features.m",
+    "description": "Export data into sqlite or csv database",
+    "positional": [
+      "id",
+      "featureIDArr",
+      "measFilt",
+      "MC",
+      "Cfg"
+    ],
+    "arguments": {
+      "id": {
+        "description": "string, Result csv file name (without \".csv\")"
+      },
+      "featureIDArr": {
+        "description": "[1,M] cell of strings, Names of the feature collections to export. Available values are the subfolder names in Cfg.env.paths.featuresRoot."
+      },
+      "measFilt": {
+        "description": "struct, Filter that defines a subset of measurements to load. struct([]) loads all available measurements."
+      },
+      "MC": {
+        "description": "struct, Subject and measurement metadata struct"
+      },
+      "Cfg": {
+        "description": "struct, CTAP configuration structure"
+      },
+      "debug": {
+        "description": "boolean, run with or without try-catch wrapper default = false"
+      },
+      "overwrite": {
+        "description": "boolean, if false, check for existing db file and skip instead of overwriting older file. default = false"
+      }
+    }
+  },
+  "ctap:read_measinfo_spreadsheet": {
+    "kind": "job",
+    "source": "ctap/src/utils/measurement_config/read_measinfo_spreadsheet.m",
+    "description": "Read the MC from a spreadsheet",
+    "positional": [
+      "xlsfile"
+    ],
+    "arguments": {
+      "xlsfile": {
+        "description": "Spreadsheet containing subject and measurement metadata."
+      }
+    }
+  },
+  "ctap:read_measinfo_sqlite": {
+    "kind": "job",
+    "source": "ctap/src/utils/measurement_config/read_measinfo_sqlite.m",
+    "description": "Load measurement configuration (MC) data",
+    "positional": [
+      "mc_source",
+      "dbfilter"
+    ],
+    "arguments": {
+      "mc_source": {
+        "description": "SQLite measurement configuration database."
+      },
+      "tableNameMeasConf": {
+        "description": "Name of the measurement table."
+      },
+      "tableNameEvents": {
+        "description": "Name of the events table."
+      },
+      "tableNameBlocks": {
+        "description": "Name of the blocks table."
+      },
+      "dbfilter": {
+        "description": "Field filters used to construct the database queries.",
+        "optional": true
+      }
+    }
+  },
+  "ctap:filearr2measconf": {
+    "kind": "job",
+    "source": "ctap/src/utils/measurement_config/filearr2measconf.m",
+    "description": "Create measurement config based on a list of files",
+    "positional": [
+      "file_arr"
+    ],
+    "arguments": {
+      "file_arr": {
+        "description": "[1,m] cell of strings, Full paths to some files"
+      },
+      "subject": {
+        "description": "[1,m] cell of strings, Subject id strings for 'file_arr'"
+      },
+      "subjectnr": {
+        "description": "[1,m] integer, Numeric ids for subjects"
+      },
+      "sex": {
+        "description": "Sex of each subject."
+      },
+      "age": {
+        "description": "Age of each subject."
+      },
+      "session": {
+        "description": "[1,m] cell of strings, Session id strings"
+      },
+      "measurement": {
+        "description": "[1,m] cell of strings, Measurement id strings"
+      }
+    }
+  },
+  "ctap:ctap_get_peek_stats": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/compare_branches/ctap_get_peek_stats.m",
+    "description": "Search a CTAP output tree for statistics files produced by CTAP_peek_data.",
+    "positional": [
+      "ind",
+      "oud"
+    ],
+    "arguments": {
+      "ind": {
+        "description": "string, path to root of CTAP tree, ideally the parent dir of the first named pipe"
+      },
+      "oud": {
+        "description": "string, path to directory where to save findings"
+      },
+      "filt": {
+        "description": "string, terms required to be in filenames, e.g. conditions or groups, which can be separated by * wildcards, default = ''"
+      },
+      "anew": {
+        "description": "logical, if true then perform search from scratch and ignore existing saved results files, default = false"
+      },
+      "post_pipe_part": {
+        "description": "string, invariant part of path immediately following the pipename, used to isolate pipenames from path strings: Example: 'peekpipe/this/' default = ''"
+      }
+    }
+  },
+  "ctap:ctap_get_rejections": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/compare_branches/ctap_get_rejections.m",
+    "description": "Search a CTAP output tree for rejection tables.",
+    "positional": [
+      "ind",
+      "oud"
+    ],
+    "arguments": {
+      "ind": {
+        "description": "string, path to root of CTAP tree, ideally the parent dir of the first named pipe"
+      },
+      "oud": {
+        "description": "string, path to directory where to save findings"
+      },
+      "filt": {
+        "description": "cell string array, terms required to be in row names of all_rejections.txt files, e.g. condition or group default = {''}, i.e. filter nothing"
+      },
+      "anew": {
+        "description": "logical, if true then perform search from scratch and ignore existing saved results files, default = false"
+      },
+      "post_pipe_part": {
+        "description": "string, invariant part of path immediately following the pipename, used to isolate pipenames from path strings: Example: 'this/logs/all_rejections.txt' default = ''"
+      }
+    }
+  },
+  "ctap:ctap_compare_branchstats": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/compare_branches/ctap_compare_branchstats.m",
+    "description": "analyses CTAP branches by their peek stat outputs",
+    "positional": [
+      "treeStats",
+      "grps",
+      "cnds",
+      "plvls",
+      "sbjIdx",
+      "snumIx"
+    ],
+    "arguments": {
+      "treeStats": {
+        "description": "Statistics collected by ctap_get_peek_stats."
+      },
+      "grps": {
+        "description": "cell string array, components of recording names, e.g. groups"
+      },
+      "cnds": {
+        "description": "cell string array, recording name components, e.g. conditions"
+      },
+      "plvls": {
+        "description": "[n 1] cell array of cell string arrays, each array of strings are unique parts of pipe names at a CTAP tree level: these will be combined to find the stats of individual branches"
+      },
+      "sbjIdx": {
+        "description": "[1 n], [start:end] indices of the subject ID in casenames"
+      },
+      "snumIx": {
+        "description": "[1 n], [start:end] indices of the subject number in casenames"
+      }
+    }
+  },
+  "ctap:ctap_compare_branch_rejs": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/compare_branches/ctap_compare_branch_rejs.m",
+    "description": "analyses CTAP branches by their rejections",
+    "positional": [
+      "treeRej",
+      "grps",
+      "cnds",
+      "plvls"
+    ],
+    "arguments": {
+      "treeRej": {
+        "description": "Rejection data collected by ctap_get_rejections."
+      },
+      "grps": {
+        "description": "cell string array, components of recording names, e.g. groups"
+      },
+      "cnds": {
+        "description": "cell string array, recording name components, e.g. conditions"
+      },
+      "plvls": {
+        "description": "[n 1] cell array of cell string arrays, each array of strings are unique parts of pipe names at a CTAP tree level: these will be combined to find the rejections of individual branches"
+      }
+    }
+  },
+  "ctap:ctap_get_bestpipe": {
+    "kind": "job",
+    "source": "ctap/src/pipeline/compare_branches/ctap_get_bestpipe.m",
+    "description": "Compare noise reduction and data rejection across competing pipeline branches.",
+    "positional": [
+      "treeStats",
+      "treeRej",
+      "oud",
+      "plvls"
+    ],
+    "arguments": {
+      "treeStats": {
+        "description": "Branch statistics from ctap_compare_branchstats."
+      },
+      "treeRej": {
+        "description": "Branch rejection counts from ctap_compare_branch_rejs."
+      },
+      "oud": {
+        "description": "string, path to directory where to save findings"
+      },
+      "plvls": {
+        "description": "[n 1] cell array of cell string arrays, each array of strings are unique parts of pipe names at a CTAP tree level: these will be combined to find the best among individual branches"
+      },
+      "anew": {
+        "description": "logical, if true then perform search from scratch and ignore existing saved results files, default = false"
+      }
+    }
+  }
+}

@@ -3,6 +3,9 @@ import json
 import sys
 from pathlib import Path
 
+from jsonschema import ValidationError
+
+from .api import validate_api
 from .executor import OPERATIONS, execute, write_json
 from .model import checked_plan, resolve, validate_document
 from .values import requirement_locations, runtime_files
@@ -90,7 +93,10 @@ def main(argv: list[str] | None = None):
             parser.error(str(exc))
         write_json(args.output, document)
         return
-    document = json.loads(args.input.read_text())
+    try:
+        document = json.loads(args.input.read_text())
+    except json.JSONDecodeError as exc:
+        parser.error(str(exc))
     if args.command in ("resolve", "bind"):
         for item in args.root:
             key, path = item.split("=", 1)
@@ -129,9 +135,14 @@ def main(argv: list[str] | None = None):
             )
         )
     elif args.command == "validate":
-        if "plan" in document or "measurements" in document["design"]:
-            checked_plan(document)
-        else:
+        try:
             validate_document(document)
+            if "plan" in document or "measurements" in document["design"]:
+                checked_plan(document)
+            validate_api(document["design"])
+        except ValidationError as exc:
+            parser.error(f"{exc.json_path}: {exc.message}")
+        except (ValueError, KeyError, TypeError) as exc:
+            parser.error(str(exc))
     else:
         execute(document, args.directory)

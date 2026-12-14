@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from ctapinputs.api import validate_api
 from ctapinputs.importer import import_job
 from ctapinputs.model import resolve
 
@@ -54,6 +55,7 @@ def test_downloaded_jobs(name, tmp_path):
         root = tmp_path
     args = {"proj_root": str(root)}
     job = import_job(entry, args)
+    validate_api(job["design"])
     runs = job["plan"]["instances"]
     steps = runs[0]["stepSets"]
     if name == "PSICAT":
@@ -250,7 +252,7 @@ def test_design_without_workbook_and_bind_after_edit(tmp_path):
     book.save(dataset / "mc.xlsx")
     (dataset / "raw").mkdir()
     (dataset / "raw" / "file.easy").touch()
-    design["pipelines"][0]["stepSets"][0]["calls"][0]["args"]["factor"] = 17
+    design["pipelines"][0]["stepSets"][0]["calls"][0]["args"]["newsrate"] = 17
     output.write_text(json.dumps(doc))
     bound = tmp_path / "bound.json"
     main(["bind", str(output), "--root", f"project={dataset}", "-o", str(bound)])
@@ -259,7 +261,7 @@ def test_design_without_workbook_and_bind_after_edit(tmp_path):
     assert plan["measurements"]["measurement"][0]["physiodata"] == str(
         dataset / "raw/file.easy"
     )
-    assert plan["instances"][0]["stepSets"][0]["calls"][0]["args"] == {"factor": 17}
+    assert plan["instances"][0]["stepSets"][0]["calls"][0]["args"] == {"newsrate": 17}
 
 
 def test_data_dependent_design_fails(tmp_path):
@@ -280,6 +282,7 @@ def test_study_design_from_scripts_alone(tmp_path, name, pipes, runs):
     for source in (DOWNLOAD / name).glob("*.m"):
         shutil.copyfile(source, tmp_path / source.name)
     doc = import_job(next(tmp_path.glob("runctap*.m")), design_only=True)
+    validate_api(doc["design"])
     assert len(doc["design"]["pipelines"]) == pipes
     assert len(doc["design"]["instances"]) == runs
     assert "plan" not in doc

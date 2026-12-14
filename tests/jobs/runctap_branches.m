@@ -12,14 +12,14 @@ function runctap_branches(varargin)
 end
 
 function [c,args]=root_a(c)
-  c.id='a'; c.srcid={''}; c.pipe.stepSets=struct('id','1_prepare','funH',{{@CTAP_scale}});
-  c.pipe.runSets={'1_prepare'}; args.scale.factor=2;
+  c.id='a'; c.srcid={''}; c.pipe.stepSets=struct('id','1_prepare','funH',{{@CTAP_resample_data}});
+  c.pipe.runSets={'1_prepare'}; args.resample_data.newsrate=2;
 end
 function [c,args]=root_b(c)
-  [c,args]=root_a(c); c.id='b'; args.scale.factor=3;
+  [c,args]=root_a(c); c.id='b'; args.resample_data.newsrate=3;
 end
 function [c,args]=child(c)
   c.id='child'; c.srcid={'a#1_prepare','b#1_prepare'};
-  c.pipe.stepSets=struct('id','1_child','save',false,'funH',{{@CTAP_scale,@CTAP_scale}});
-  c.pipe.runSets={'1_child'}; args.scale=struct('factor',{2,3});
+  c.pipe.stepSets=struct('id','1_child','save',false,'funH',{{@CTAP_resample_data,@CTAP_resample_data}});
+  c.pipe.runSets={'1_child'}; args.resample_data=struct('newsrate',{2,3});
 end

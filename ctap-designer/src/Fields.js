@@ -1,15 +1,10 @@
 import React, { useRef, useState } from "react";
-import catalog from "../../src/ctapinputs/catalog.json";
-import { CTAP_funcs } from "./Data/CTAP_funcs";
+import signatures from "../../signatures.json";
 import { CTAP_chanlocs } from "./Data/CTAP_chanlocs";
 
-const operations = [
-  ...new Set([
-    "ctapinputs:scale",
-    ...Object.keys(catalog),
-    ...CTAP_funcs.filter(Boolean).map((s) => s.replace(/\.m$/, "").replace(/^CTAP_/, "ctap:")),
-  ]),
-].sort();
+const operations = Object.keys(signatures)
+  .filter((id) => signatures[id].kind === "step")
+  .sort();
 export const pretty = (v) => JSON.stringify(v, null, 2);
 export function parseObject(text) {
   try {
@@ -81,38 +76,6 @@ export function Chips({ label, value, onChange }) {
   );
 }
 
-const fields = {
-  load_data: [["type", "EEG file extension", "text", ".set"]],
-  load_chanlocs: [
-    ["overwrite", "Overwrite channel locations", "boolean", false],
-    ["index_match", "Match channels by index", "boolean", false],
-  ],
-  scale: [["factor", "Scale factor", "number", 1]],
-  fir_filter: [
-    ["locutoff", "Low cutoff (Hz)", "cutoff", []],
-    ["hicutoff", "High cutoff (Hz)", "cutoff", []],
-    ["filtorder", "Filter order", "number", 100],
-    ["revfilt", "Invert filter", "flag", 0],
-    ["minphase", "Minimum phase", "flag", 0],
-  ],
-  epoch_data: [
-    ["timelim", "Epoch window (ms)", "pair", [-500, 500]],
-    ["match", "Event match", "choice", "exact"],
-  ],
-  select_data: [
-    ["time", "Include time intervals (s)", "matrix", [[0, 1]]],
-    ["notime", "Exclude time intervals (s)", "matrix", [[0, 1]]],
-    ["point", "Include sample intervals", "matrix", [[1, 2]]],
-    ["nopoint", "Exclude sample intervals", "matrix", [[1, 2]]],
-  ],
-  run_ica: [
-    ["channels", "Channels", "names", []],
-    ["channelTypes", "Channel types", "names", []],
-  ],
-  detect_bad_channels: [["channels", "Channels", "names", []]],
-  detect_bad_epochs: [["channels", "Channels", "names", []]],
-  detect_bad_comps: [["match_measures", "Match measures", "names", []]],
-};
 export function Pair({ value, onChange, label }) {
   return (
     <div className="inline">
@@ -134,7 +97,7 @@ export function Pair({ value, onChange, label }) {
 }
 
 function Parameter({ spec, value, set }) {
-  const [key, label, type, initial] = spec;
+  const { key, label = key, control: type, initial, description, choices = [] } = spec;
   const change = (v) => set(key, v);
   const number = typeof value === "number",
     pair = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
@@ -187,10 +150,10 @@ function Parameter({ spec, value, set }) {
         <option value="1">On</option>
       </select>
     );
-  else if (type === "choice" && ["exact", "starts", "ends", "contains"].includes(value))
+  else if (type === "choice" && choices.includes(value))
     control = (
       <select aria-label={label} value={value} onChange={(e) => change(e.target.value)}>
-        {["exact", "starts", "ends", "contains"].map((x) => (
+        {choices.map((x) => (
           <option key={x}>{x}</option>
         ))}
       </select>
@@ -237,7 +200,7 @@ function Parameter({ spec, value, set }) {
     control = <Chips label={label} value={value} onChange={change} />;
   else control = <small>Explicit value · edit in Arguments JSON</small>;
   return (
-    <section className="parameter">
+    <section className="parameter" title={description}>
       <div className="between">
         <b>{label}</b>
         {value !== undefined && (
@@ -286,8 +249,10 @@ export function OperationsList() {
 export function CallFields({ call, mutate }) {
   const jsonTrigger = useRef(null);
   const args = parseObject(call.funcP);
-  const id = call.funcName.replace(/^(ctap:|CTAP_|ctapinputs:)/, "").replace(/\.m$/, "");
-  const specs = Object.hasOwn(fields, id) ? fields[id] : [];
+  const name = call.funcName.replace(/\.m$/, "");
+  const id = name.includes(":") ? name : "ctap:" + name.replace(/^CTAP_/, "");
+  const signature = Object.hasOwn(signatures, id) ? signatures[id] : undefined;
+  const specs = signature?.arguments || {};
   function set(key, value) {
     mutate((c) => {
       const a = JSON.parse(c.funcP);
@@ -309,11 +274,12 @@ export function CallFields({ call, mutate }) {
       onChange={(v) => mutate((c) => (c.funcP = v))}
     />
   );
-  const available = specs.filter(([key]) => args && !Object.hasOwn(args, key));
+  const available = Object.entries(specs).filter(([key]) => args && !Object.hasOwn(args, key));
   return (
     <>
       <input
         className="graph-operation"
+        title={signature?.description}
         aria-label="Operation"
         list="operations"
         value={call.funcName}
@@ -323,20 +289,30 @@ export function CallFields({ call, mutate }) {
         }}
       />
       {Object.entries(args || {}).map(([key, value]) => {
-        const spec = specs.find((s) => s[0] === key) || [key, key, typeof value];
-        if (["matrix", "names"].includes(spec[2]))
+        const spec = {
+          key,
+          ...(Object.hasOwn(specs, key) ? specs[key] : { control: typeof value }),
+        };
+        if (["matrix", "names"].includes(spec.control))
           return (
             <div key={key} className="parameter">
               <FieldPopover
-                label={spec[1] + " · " + (Array.isArray(value) ? value.length + " items" : "value")}
+                label={
+                  (spec.label || key) +
+                  " · " +
+                  (Array.isArray(value) ? value.length + " items" : "value")
+                }
               >
                 <Parameter spec={spec} value={value} set={set} />
               </FieldPopover>
             </div>
           );
-        if (value === null || (typeof value === "object" && !["cutoff", "pair"].includes(spec[2])))
+        if (
+          value === null ||
+          (typeof value === "object" && !["cutoff", "pair"].includes(spec.control))
+        )
           return (
-            <div className="value-summary" key={key}>
+            <div className="value-summary" key={key} title={spec.description}>
               <b>{key}</b> <code>{JSON.stringify(value)}</code>
             </div>
           );
@@ -352,16 +328,19 @@ export function CallFields({ call, mutate }) {
                 jsonTrigger.current.click();
                 return;
               }
-              const spec = available[Number(e.target.value)];
-              if (spec) set(spec[0], spec[3]);
+              const [key, spec] = available[Number(e.target.value)];
+              if (spec) {
+                set(key, spec.initial ?? null);
+                if (spec.initial === undefined) jsonTrigger.current.click();
+              }
             }}
           >
             <option value="" disabled>
               Add parameter
             </option>
-            {available.map((s, i) => (
-              <option key={s[0]} value={i}>
-                {s[1]}
+            {available.map(([key, spec], i) => (
+              <option key={key} value={i} title={spec.description}>
+                {spec.label || key}
               </option>
             ))}
             <option value="custom">Custom JSON…</option>

@@ -26,6 +26,19 @@ uv run --extra importer ctapinputs design download/tacseeg/runctap_branch_Test.m
 uv run ctapinputs validate design.json
 ```
 
+The designer and `ctapinputs validate` share the top-level
+[function signatures](signatures.json). Edit this file to add an operation or
+parameter. Each CTAP entry names its MATLAB source file. Step signatures describe
+per-call overrides, while job helpers also list their positional arguments.
+The wheel build copies the file into the Python package.
+
+Validation checks every defined call, including calls in unselected step sets,
+post-processing calls and measurement recipe keywords. It reports unknown names,
+missing required arguments and incompatible values where the signature specifies
+a type. Editor initial values are suggestions for a new override. CTAP supplies
+omitted defaults at execution time. Custom backend operations need a signature
+to pass this check.
+
 The design preserves the pipeline definitions, source-specific instances,
 arguments and checkpoint selections. Its measurement recipe records the
 directory scan or workbook, filters, and any path repair. Measurement rows,
@@ -62,7 +75,6 @@ touch ~/.scratch/ctapinputs-demo/input/A.set ~/.scratch/ctapinputs-demo/input/B.
 uv run ctapinputs import tests/jobs/runctap_fixture.m \
   --arg-proj_root "$HOME/.scratch/ctapinputs-demo/input" \
   -o ~/.scratch/ctapinputs-demo/ctap-job.json
-uv run ctapinputs validate ~/.scratch/ctapinputs-demo/ctap-job.json
 uv run ctapinputs inspect ~/.scratch/ctapinputs-demo/ctap-job.json
 ```
 
