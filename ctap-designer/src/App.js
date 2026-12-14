@@ -1,4 +1,17 @@
 import React, { useEffect, useReducer, useRef, useState } from "react";
+import {
+  ChevronsRight,
+  Download,
+  FilePlus,
+  FolderOpen,
+  GitBranchPlus,
+  House,
+  Plus,
+  Redo2,
+  Trash2,
+  Undo2,
+} from "lucide-react";
+import { MoveButtons } from "./IconButton";
 import Outline from "./Outline";
 import Graph from "./Graph";
 import { Field, Study, pretty } from "./Fields";
@@ -46,23 +59,6 @@ function download(name, content, type) {
 function reorder(array, index, delta) {
   [array[index], array[index + delta]] = [array[index + delta], array[index]];
 }
-function Move({ index, length, move, label }) {
-  return (
-    <div className="actions">
-      <button aria-label={"Move " + label + " up"} disabled={!index} onClick={() => move(-1)}>
-        ↑
-      </button>
-      <button
-        aria-label={"Move " + label + " down"}
-        disabled={index === length - 1}
-        onClick={() => move(1)}
-      >
-        ↓
-      </button>
-    </div>
-  );
-}
-
 function CheckpointPicker({ p, parents, connect, disconnect }) {
   const [query, setQuery] = useState("");
   return (
@@ -321,16 +317,18 @@ export default function App() {
             before removing this checkpoint.
           </small>
         )}
-        <Move
-          label="step set"
-          index={p.linearSettings.indexOf(set)}
-          length={p.linearSettings.length}
-          move={(delta) =>
-            change((x) => reorder(x.linearSettings, p.linearSettings.indexOf(set), delta))
-          }
-        />
+        <div className="actions">
+          <MoveButtons
+            label="step set"
+            index={p.linearSettings.indexOf(set)}
+            length={p.linearSettings.length}
+            move={(delta) =>
+              change((x) => reorder(x.linearSettings, p.linearSettings.indexOf(set), delta))
+            }
+          />
+        </div>
         <button disabled={!set.save} onClick={() => addPipeline(p.uid, set)}>
-          Add branch from here
+          <GitBranchPlus /> Add branch from here
         </button>
         <button
           disabled={p.linearSettings.length === 1 || !!dependents(set).length}
@@ -339,7 +337,7 @@ export default function App() {
             selectPipe(p.uid);
           }}
         >
-          Remove step set
+          <Trash2 /> Remove step set
         </button>
       </>
     ) : (
@@ -355,12 +353,14 @@ export default function App() {
           connect={connect}
           disconnect={disconnect}
         />
-        <button onClick={() => addStep(p.uid)}>Add step set</button>
+        <button onClick={() => addStep(p.uid)}>
+          <Plus /> Add step set
+        </button>
         <button
           disabled={pipes.length === 1 || p.linearSettings.some((s) => dependents(s).length)}
           onClick={() => edit((f) => f.pipes.splice(pi, 1))}
         >
-          Remove segment
+          <Trash2 /> Remove segment
         </button>
       </>
     );
@@ -386,9 +386,11 @@ export default function App() {
               replace(next);
             }}
           >
-            New design
+            <FilePlus /> New design
           </button>
-          <button onClick={() => file.current.click()}>Open design</button>
+          <button onClick={() => file.current.click()}>
+            <FolderOpen /> Open design
+          </button>
           <input ref={file} type="file" accept=".json" hidden onChange={load} />
           <button className="primary" onClick={() => setView("Review")}>
             Review &amp; export
@@ -402,11 +404,21 @@ export default function App() {
           </button>
         ))}
         <div className="history">
-          <button disabled={!past.length} onClick={() => dispatch("undo")}>
-            Undo
+          <button
+            aria-label="Undo"
+            title="Undo"
+            disabled={!past.length}
+            onClick={() => dispatch("undo")}
+          >
+            <Undo2 /> <span>Undo</span>
           </button>
-          <button disabled={!future.length} onClick={() => dispatch("redo")}>
-            Redo
+          <button
+            aria-label="Redo"
+            title="Redo"
+            disabled={!future.length}
+            onClick={() => dispatch("redo")}
+          >
+            <Redo2 /> <span>Redo</span>
           </button>
         </div>
       </nav>
@@ -453,24 +465,14 @@ export default function App() {
                 aria-expanded={outlineOpen}
                 onClick={returnToOutline}
               >
-                Outline <span aria-hidden="true">&gt;&gt;</span>
+                Outline <ChevronsRight />
               </button>
               <button className="fit" onClick={() => graphApi.current?.fit()}>
-                <svg
-                  aria-hidden="true"
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z" />
-                </svg>
-                Fit
+                <House /> Fit
               </button>
-              <button onClick={() => addPipeline()}>+ Add segment</button>
+              <button onClick={() => addPipeline()}>
+                <Plus /> Add segment
+              </button>
             </div>
             <Graph
               api={graphApi}
@@ -544,7 +546,7 @@ export default function App() {
                   download("ctap-job.design.json", pretty(job) + "\n", "application/json")
                 }
               >
-                Download JSON
+                <Download /> Download JSON
               </button>
               <pre>{pretty(job)}</pre>
             </>

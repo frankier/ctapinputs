@@ -1,4 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { Braces, ChevronDown, Plus, Trash2, X } from "lucide-react";
+import { IconButton } from "./IconButton";
 import { operationId, operationLabel } from "./design";
 import signatures from "../../signatures.json";
 import { CTAP_chanlocs } from "./Data/CTAP_chanlocs";
@@ -49,10 +51,11 @@ export function Chips({ label, value, onChange }) {
         {value.map((name, i) => (
           <button
             key={i}
+            aria-label={"Remove " + name}
             title={"Remove " + name}
             onClick={() => onChange(value.filter((_, k) => i !== k))}
           >
-            {name} ×
+            {name} <X />
           </button>
         ))}
       </div>
@@ -70,7 +73,7 @@ export function Chips({ label, value, onChange }) {
           }}
         />
         <button onClick={add} disabled={!draft.trim()}>
-          Add
+          <Plus /> Add
         </button>
       </div>
     </fieldset>
@@ -186,15 +189,16 @@ function Parameter({ spec, value, set }) {
               value={r}
               onChange={(v) => change(value.map((x, k) => (k === i ? v : x)))}
             />
-            <button
-              aria-label={"Remove interval " + (i + 1)}
+            <IconButton
+              icon={Trash2}
+              label={"Remove interval " + (i + 1)}
               onClick={() => change(value.filter((_, k) => k !== i))}
-            >
-              ×
-            </button>
+            />
           </div>
         ))}
-        <button onClick={() => change([...value, [0, 1]])}>Add interval</button>
+        <button onClick={() => change([...value, [0, 1]])}>
+          <Plus /> Add interval
+        </button>
       </div>
     );
   else if (type === "names" && Array.isArray(value) && value.every((s) => typeof s === "string"))
@@ -215,7 +219,7 @@ function Parameter({ spec, value, set }) {
   );
 }
 // A native popover stays above neighboring cards and escapes the zoomed canvas.
-function FieldPopover({ label, children, trigger }) {
+function FieldPopover({ label, children, trigger, icon: Icon }) {
   const panel = useRef(null);
   function open(e) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -227,7 +231,7 @@ function FieldPopover({ label, children, trigger }) {
   return (
     <>
       <button ref={trigger} className="link" onClick={open}>
-        {label}
+        {Icon && <Icon />} {label}
       </button>
       <div popover="auto" ref={panel} className="field-popover" role="dialog" aria-label={label}>
         {children}
@@ -339,7 +343,7 @@ export function CallFields({ call, mutate }) {
         aria-haspopup="dialog"
         onClick={() => setPicking(true)}
       >
-        {operationLabel(id) || "Choose function"} <span aria-hidden="true">▾</span>
+        {operationLabel(id) || "Choose function"} <ChevronDown />
       </button>
       {picking && (
         <OperationPicker
@@ -408,7 +412,7 @@ export function CallFields({ call, mutate }) {
             <option value="custom">Custom JSON…</option>
           </select>
         )}
-        <FieldPopover trigger={jsonTrigger} label="Arguments JSON">
+        <FieldPopover icon={Braces} trigger={jsonTrigger} label="Arguments JSON">
           {json}
           {!args && <p role="alert">Arguments must be a JSON object.</p>}
         </FieldPopover>
@@ -561,12 +565,14 @@ export function Study({ form, edit, newRecipe }) {
                           }
                         />
                       )}
-                      <button onClick={() => rows((a) => a.splice(i, 1))}>Remove</button>
+                      <button onClick={() => rows((a) => a.splice(i, 1))}>
+                        <Trash2 /> Remove
+                      </button>
                     </div>
                   ))}
                 </div>
                 <button onClick={() => rows((a) => a.push({ casename: "case" + (a.length + 1) }))}>
-                  Add case
+                  <Plus /> Add case
                 </button>
                 <details>
                   <summary>Case selection</summary>

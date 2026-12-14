@@ -1,4 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, Copy, Plus, Settings, Trash2 } from "lucide-react";
+import { IconButton, MoveButtons } from "./IconButton";
 import { createPortal } from "react-dom";
 import { freePosition, panToShow, placeSegment, rightOf } from "./layout";
 import { CallFields } from "./Fields";
@@ -71,15 +73,14 @@ function Segment({
     <div ref={root} className={"segment" + (active ? " selected" : "")}>
       <div className="card-title">
         <strong onClick={() => select(pipe.uid)}>{pipe.pipeSegmentID || "Untitled segment"}</strong>
-        <button
+        <IconButton
+          icon={Settings}
           className="link segment-settings"
-          aria-label="Segment settings"
+          label="Segment settings"
           aria-expanded={settingsId === pipe.uid}
           onPointerDown={stop}
           onClick={() => toggleSettings(pipe.uid)}
-        >
-          Settings
-        </button>
+        />
       </div>
       {settingsId === pipe.uid && (
         <div className="card-settings" onPointerDown={stop} onDoubleClick={stop} onWheel={stop}>
@@ -102,18 +103,17 @@ function Segment({
                 setCollapsed((old) => ({ ...old, [s.uid]: !old[s.uid] }));
               }}
             >
-              {collapsed[s.uid] ? "▸" : "▾"} {s.stepID || "Untitled step"}{" "}
+              {collapsed[s.uid] ? <ChevronRight /> : <ChevronDown />} {s.stepID || "Untitled step"}{" "}
               <small>({s.funcsSettings.length})</small>
             </button>
-            <button
+            <IconButton
+              icon={Settings}
               className="link"
-              aria-label={"Settings for " + s.stepID}
+              label={"Settings for " + s.stepID}
               onPointerDown={stop}
               aria-expanded={settingsId === s.uid}
               onClick={() => toggleSettings(s.uid)}
-            >
-              Settings
-            </button>
+            />
             {s.save && port("output", s.uid)}
           </div>
           {settingsId === s.uid && (
@@ -138,29 +138,23 @@ function Segment({
                   onFocus={() => select(pipe.uid, s.uid, c.fid)}
                 >
                   <div className="call-toolbar">
-                    <button
-                      aria-label="Move call up"
-                      disabled={!index}
-                      onClick={() => callAction(pipe.uid, s.uid, c.fid, -1)}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      aria-label="Move call down"
-                      disabled={index === s.funcsSettings.length - 1}
-                      onClick={() => callAction(pipe.uid, s.uid, c.fid, 1)}
-                    >
-                      ↓
-                    </button>
-                    <button onClick={() => callAction(pipe.uid, s.uid, c.fid, "duplicate")}>
-                      Duplicate
-                    </button>
-                    <button
+                    <MoveButtons
+                      label="call"
+                      index={index}
+                      length={s.funcsSettings.length}
+                      move={(delta) => callAction(pipe.uid, s.uid, c.fid, delta)}
+                    />
+                    <IconButton
+                      icon={Copy}
+                      label="Duplicate call"
+                      onClick={() => callAction(pipe.uid, s.uid, c.fid, "duplicate")}
+                    />
+                    <IconButton
+                      icon={Trash2}
+                      label="Remove call"
                       disabled={s.funcsSettings.length === 1}
                       onClick={() => callAction(pipe.uid, s.uid, c.fid, "remove")}
-                    >
-                      Remove
-                    </button>
+                    />
                   </div>
                   <CallFields
                     call={c}
@@ -173,14 +167,14 @@ function Segment({
                 </div>
               ))}
               <button className="link" onClick={() => callAction(pipe.uid, s.uid, null, "add")}>
-                + Add call
+                <Plus /> Add call
               </button>
             </div>
           )}
         </section>
       ))}
       <button className="link" onPointerDown={stop} onClick={() => addStep(pipe.uid)}>
-        + Add step set
+        <Plus /> Add step set
       </button>
     </div>
   );

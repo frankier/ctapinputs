@@ -87,6 +87,13 @@ button {
   padding: 0.38rem 0.72rem;
   cursor: pointer;
 }
+.lucide {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  vertical-align: -0.18em;
+  pointer-events: none;
+}
 button:hover:enabled,
 button[aria-current="true"] {
   border-color: #86b9d1;
@@ -358,6 +365,13 @@ pre {
   header h1 {
     font-size: 1.2rem;
   }
+  .history button span {
+    display: none;
+  }
+  nav > button,
+  .history button {
+    padding-inline: 0.45rem;
+  }
   .section-title {
     gap: 0.4rem;
     padding: 0 0.5rem;
@@ -420,8 +434,8 @@ pre {
   justify-content: flex-end;
 }
 .call-toolbar button {
-  font-size: 0.74rem;
-  padding: 0.1rem 0.35rem;
+  padding: 0.3rem;
+  line-height: 1;
 }
 .graph-operation {
   width: 100%;
@@ -469,6 +483,7 @@ pre {
   font-size: 0.8rem;
 }
 .call-options button {
+  padding-inline: 0.25rem;
   font-size: 0.78rem;
 }
 .value-summary {
@@ -502,7 +517,7 @@ pre {
 }
 @media (max-width: 600px) {
   .segment {
-    width: 310px;
+    width: min(310px, 100vw - 48px);
   }
 }
 .workspace.has-outline {

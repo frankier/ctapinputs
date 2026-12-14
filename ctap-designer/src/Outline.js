@@ -1,4 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, ChevronsLeft } from "lucide-react";
+import { IconButton } from "./IconButton";
 import { operationLabel } from "./design";
 
 export default function Outline({ pipes, focus, navigate, open, onClose, returnRequest }) {
@@ -23,13 +25,12 @@ export default function Outline({ pipes, focus, navigate, open, onClose, returnR
       <li key={id}>
         <div className="outline-row">
           {children && (
-            <button
-              aria-label={(collapsed[id] ? "Expand " : "Collapse ") + label}
+            <IconButton
+              icon={collapsed[id] ? ChevronRight : ChevronDown}
+              label={(collapsed[id] ? "Expand " : "Collapse ") + label}
               aria-expanded={!collapsed[id]}
               onClick={() => setCollapsed((old) => ({ ...old, [id]: !old[id] }))}
-            >
-              {collapsed[id] ? "▸" : "▾"}
-            </button>
+            />
           )}
           <button aria-current={current} onClick={() => navigate(path)}>
             {label}
@@ -52,9 +53,7 @@ export default function Outline({ pipes, focus, navigate, open, onClose, returnR
     >
       <div className="section-title">
         Outline
-        <button aria-label="Close Outline" onClick={onClose}>
-          &lt;&lt;
-        </button>
+        <IconButton icon={ChevronsLeft} label="Close Outline" onClick={onClose} />
       </div>
       <ul>
         {pipes.map((p) =>

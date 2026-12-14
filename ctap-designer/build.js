@@ -2,6 +2,7 @@ import {build, context} from "esbuild";
 import {copyFile, mkdir} from "node:fs/promises";
 await mkdir("dist", {recursive: true});
 await copyFile("public/index.html", "dist/index.html");
+await copyFile("node_modules/lucide-react/LICENSE", "dist/lucide-LICENSE.txt");
 const options = {entryPoints:["src/index.js"], bundle:true, outfile:"dist/app.js",
   loader:{".js":"jsx"}, define:{"process.env.NODE_ENV":'"production"'}, minify:true};
 if (process.argv.includes("--serve")) {
