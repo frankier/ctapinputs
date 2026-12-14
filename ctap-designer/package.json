@@ -9,6 +9,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
+    "lucide-react": "^1.91.0",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
     "rete": "^2.0.6",
