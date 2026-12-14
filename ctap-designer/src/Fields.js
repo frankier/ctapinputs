@@ -239,10 +239,9 @@ function FieldPopover({ label, children, trigger }) {
 
 function OperationPicker({ id, close, choose }) {
   const dialog = useRef(null);
-  const [selected, select] = useState(operations.includes(id) ? id : "");
-  const [custom, setCustom] = useState(selected ? "" : operationLabel(id));
+  const [selected, select] = useState(operations.includes(id) ? id : operations[0]);
   const signature = signatures[selected];
-  const parameters = Object.entries(signature?.arguments || {});
+  const parameters = Object.entries(signature.arguments || {});
   useLayoutEffect(() => {
     dialog.current.showModal();
   }, []);
@@ -268,43 +267,32 @@ function OperationPicker({ id, close, choose }) {
               {operationLabel(op)}
             </option>
           ))}
-          <option value="">Custom function…</option>
         </select>
         <div className="operation-help" key={selected} tabIndex={0}>
-          {signature ? (
-            <>
-              <h2>{operationLabel(selected)}</h2>
-              <p>{signature.description}</p>
-              <h3>Parameters</h3>
-              {!parameters.length && <p>No parameters listed.</p>}
-              <dl>
-                {parameters.map(([name, spec]) => (
-                  <React.Fragment key={name}>
-                    <dt>
-                      <code>{name}</code> · {spec.type || "type unspecified"}
-                      {signature.required?.includes(name) && " · required"}
-                    </dt>
-                    <dd>{spec.description}</dd>
-                  </React.Fragment>
-                ))}
-              </dl>
-            </>
-          ) : (
-            <label>
-              Custom function
-              <input value={custom} onChange={(e) => setCustom(e.target.value)} />
-            </label>
-          )}
+          <h2>{operationLabel(selected)}</h2>
+          <p>{signature.description}</p>
+          <h3>Parameters</h3>
+          {!parameters.length && <p>No parameters listed.</p>}
+          <dl>
+            {parameters.map(([name, spec]) => (
+              <React.Fragment key={name}>
+                <dt>
+                  <code>{name}</code> · {spec.type || "type unspecified"}
+                  {signature.required?.includes(name) && " · required"}
+                </dt>
+                <dd>{spec.description}</dd>
+              </React.Fragment>
+            ))}
+          </dl>
         </div>
       </div>
       <div className="actions">
         <button onClick={() => dialog.current.close()}>Cancel</button>
         <button
           className="primary"
-          disabled={!selected && !custom.trim()}
           onClick={() => {
             dialog.current.close();
-            choose(selected || (custom === operationLabel(id) ? id : operationId(custom)));
+            choose(selected);
           }}
         >
           Use function
