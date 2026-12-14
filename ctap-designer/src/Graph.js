@@ -137,7 +137,6 @@ function Segment({
                   onFocus={() => select(pipe.uid, s.uid, c.fid)}
                 >
                   <div className="call-toolbar">
-                    <small>Call {index + 1}</small>
                     <button
                       aria-label="Move call up"
                       disabled={!index}

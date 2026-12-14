@@ -408,8 +408,8 @@ pre {
   align-items: center;
   gap: 0.35rem;
 }
-.call-toolbar small {
-  margin-right: auto;
+.call-toolbar {
+  justify-content: flex-end;
 }
 .call-toolbar button {
   font-size: 0.74rem;
