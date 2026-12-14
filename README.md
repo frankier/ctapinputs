@@ -9,28 +9,18 @@ The idea of this repo is:
 
 The rest is a bit sloppy at the moment, but will continue to be improved.
 
-🤖 Robot text below 🤖
+🤖 indicates a section written mainly by an LLM. Later sections of this README are less important/haven't been reviewed yet.
 
----
+## Export a design then bind the data later 🤖 
 
-Import a trusted MATLAB/Octave CTAP job, author a design in the browser, or consume a resolved job from Python. The bundled compatibility profile tracks CTAP revision `e3b391b`. Octave is needed only for importing an M-file.
-
-## Export a design before the data arrive
-
-From the repository root, export the tACS-EEG pipeline using just its job and
-configuration M-files. This uses the same Octave installation and importer extra
-as a full import.
+Install GNU Octave and run the following from the repository.
 
 ```bash
-uv run --extra importer ctapinputs design download/tacseeg/runctap_branch_Test.m -o design.json
+uv run --extra importer ctapinputs design /path/to/runctap_main.m -o design.json
 uv run ctapinputs validate design.json
 ```
 
-The designer and `ctapinputs validate` share the top-level
-[function signatures](signatures.json). Edit this file to add an operation or
-parameter. Each CTAP entry names its MATLAB source file. Step signatures describe
-per-call overrides, while job helpers also list their positional arguments.
-The wheel build copies the file into the Python package.
+`ctapinputs validate` checks that [function signatures](signatures.json) are respected.
 
 Validation checks every defined call, including calls in unselected step sets,
 post-processing calls and measurement recipe keywords. It reports unknown names,
@@ -52,21 +42,14 @@ When the dataset is available, bind the edited design and evaluate its recipe:
 uv run --extra importer ctapinputs bind design.json --root project="$PWD/download/tacseeg" -o ctap-job.json
 ```
 
-For these three designs, bind `project` to the study directory itself
-(`tacseeg`, `vigilance` or `PSICAT`). The binder uses the packaged CTAP
+For these three designs, bind `project` to the study directory itself. The binder uses the packaged CTAP
 resources and assumes job-local helpers live in the study directory. Override
 those bindings with `--root resources=PATH` or `--root job=PATH`. Binding
 uses the stored pipeline definitions and does not rerun the original M-file.
 
-Design export defers a single acquisition through `get_meas_cfg_MC`. Accessing
-measurement rows or counting selected cases during configuration reports that
-metadata is required. Configuration code still executes in Octave: if a job
-directly probes the filesystem or reads EEG headers, use a full import with
-the necessary inputs to capture that data-dependent configuration.
+## Import and inspect 🤖 
 
-## Import and inspect
-
-Install GNU Octave and run the following from the repository. The public test job only reads filenames, so two empty files are enough to exercise its measurement discovery.
+Install GNU Octave and run the following from the repository.
 
 ```bash
 uv sync --locked --extra importer
@@ -78,13 +61,7 @@ uv run ctapinputs import tests/jobs/runctap_fixture.m \
 uv run ctapinputs inspect ~/.scratch/ctapinputs-demo/ctap-job.json
 ```
 
-Use `--arg-NAME VALUE` for string arguments and `--args` for a JSON object with typed values. You can combine them, for example `--args '{"runps":3}' --arg-proj_root "$PWD/download/tacseeg"`. A string flag overrides the same key in the JSON object regardless of option order.
-
-Pass project helpers using repeatable `--path` options. Use `--script` for script entry points. JSON number arrays are passed as row vectors. For heterogeneous MATLAB cells, use an explicit value such as `{"$type":"cell","shape":[1,2],"data":[1,2]}`. The entry point executes as code with the importing user's permissions. The shipped adapter omits processing, directory creation, logging and export side effects from the intercepted CTAP calls. It uses a private working directory under `~/.scratch`. On Linux, pass `--read-only` to mount the host filesystem read-only with bubblewrap and give the worker write access to its scratch directory.
-
-For the supplied downloads, pass the directory **above** `vigilance` to `runctap_VIGI` and the `tacseeg` directory itself to `runctap_branch_Test`. PSICAT expects a directory named `psicat`. On a case-sensitive filesystem create a lowercase symlink under a scratch project root and pass that root to the entry point. The importer resolves root symlinks for the resulting manifest.
-
-## Produce and consume JSON
+## Produce and consume JSON 🤖 
 
 The copied [graphical editor](ctap-designer/README.md) emits design-only documents. Resolve a download and exercise its default two-measurement example with Python alone.
 
@@ -95,7 +72,7 @@ uv run ctapinputs run ctap-job.json --directory demo-output
 
 Use `--root NAME=PATH` on `resolve` to relocate an imported design. Inspect the root names in `design.roots`. When several roots move together, provide each new binding. A resolved manifest named `ctap-job.json` in the TAPPED directory can be read by CTAPdash. Its analysis-root-relative instance paths identify the source viewed in the dashboard.
 
-## v1 contract
+## v1 contract 🤖 
 
 The [JSON Schema](src/ctapinputs/schema.json) defines the common document and structural validation. `resolve()` checks IDs, checkpoint sources, selected cases, array shapes and references. `checked_plan()` also detects changes to either a frozen plan or its design.
 
@@ -109,7 +86,7 @@ The [JSON Schema](src/ctapinputs/schema.json) defines the common document and st
 - Function defaults that depend on EEG are supplied by the backend at execution time. The [core catalogue](src/ctapinputs/catalog.json) records wrapper source hashes and calling conventions. Named external callbacks such as PSICAT's loadCENTevents require a backend implementation. The inspector reports missing implementations, their call locations and missing selected measurement files. A structurally valid manifest can have unresolved dependencies.
 - The reference executor accepts a registry of Python functions with signature `(eeg, cfg, args) -> (eeg, changed_cfg_fields)`. It applies returned fields to the working configuration, isolated per case. Its bundled scale operation covers the runnable editor example. Checkpoints and run records are JSON under the specified output directory. A skipped upstream set can be resumed from its existing checkpoint. Supply an external checkpoint loader through the Python API where needed. Production CTAP/EEGLAB algorithms belong to the separate Python port.
 
-## Compatibility and verification
+## Compatibility and verification 🤖 
 
 | Surface | Coverage in this version |
 | --- | --- |
