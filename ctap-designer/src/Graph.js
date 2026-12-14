@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { freePosition, panToShow, placeSegment, rightOf } from "./layout";
 import { CallFields } from "./Fields";
 import { ClassicPreset, NodeEditor } from "rete";
 import { AreaExtensions, AreaPlugin } from "rete-area-plugin";
@@ -226,18 +227,71 @@ export default function Graph({
       }
       return ctx;
     });
+    function viewport() {
+      const { x, y, k } = area.area.transform;
+      return {
+        x: -x / k,
+        y: -y / k,
+        width: host.current.clientWidth / k,
+        height: host.current.clientHeight / k,
+        padding: 32 / k,
+      };
+    }
+    let panFrame;
+    function stopPan() {
+      cancelAnimationFrame(panFrame);
+    }
+    function showNewCard(element, card) {
+      stopPan();
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      element.animate(
+        [{ boxShadow: "0 0 0 5px #1688c280" }, { boxShadow: "0 0 0 5px transparent" }],
+        { duration: 1100, easing: "ease-in" },
+      );
+      const delta = panToShow(card, viewport());
+      if (!delta.x && !delta.y) return;
+      const { x, y, k } = area.area.transform;
+      let start;
+      function tick(now) {
+        start ??= now;
+        const progress = reduced ? 1 : Math.min(1, (now - start) / 300);
+        const ease = 1 - (1 - progress) ** 3;
+        area.area.translate(x + delta.x * k * ease, y + delta.y * k * ease);
+        if (progress < 1) panFrame = requestAnimationFrame(tick);
+      }
+      panFrame = requestAnimationFrame(tick);
+    }
     function arrange() {
-      const levels = new Map(),
+      const cards = new Map(),
+        levels = new Map(),
         bottoms = new Map();
       for (const p of latest.current.pipes) {
         const level = Math.max(0, ...p.sources.map((s) => (levels.get(s.pipeId) ?? 0) + 1));
         levels.set(p.uid, level);
         const view = area.nodeViews.get(p.uid);
         if (!view) continue;
+        const size = { width: view.element.offsetWidth, height: view.element.offsetHeight };
         const y = bottoms.get(level) || 24;
-        const pos = positions.current[p.uid] || { x: 24 + level * 430, y };
+        let pos = positions.current[p.uid] || { x: 24 + level * 430, y };
+        const added = pos.pending;
+        if (added || pos.auto) {
+          if (!size.width || !size.height) continue;
+          const previous = [...cards.values()];
+          const last = previous.at(-1);
+          previous.sort((a, b) => a.y - b.y);
+          if (added) {
+            const parent = cards.get(p.sources[0]?.pipeId);
+            const anchor = parent
+              ? rightOf(parent)
+              : placeSegment(size, previous, viewport(), last);
+            pos = positions.current[p.uid] = { ...anchor, auto: true };
+          }
+          pos = freePosition(pos, size, previous);
+        }
+        cards.set(p.uid, { ...pos, ...size });
         if (view.position.x !== pos.x || view.position.y !== pos.y) area.translate(p.uid, pos);
-        bottoms.set(level, Math.max(y, pos.y + view.element.offsetHeight + 36));
+        if (added) showNewCard(view.element.querySelector(".segment"), cards.get(p.uid));
+        bottoms.set(level, Math.max(y, pos.y + size.height + 36));
       }
     }
     const observer = new ResizeObserver((entries) => {
@@ -247,6 +301,7 @@ export default function Graph({
       arrange();
     });
     area.addPipe((ctx) => {
+      if (ctx.type === "pointerdown" || ctx.type === "zoom") stopPan();
       if (ctx.type === "nodedragged")
         positions.current[ctx.data.id] = { ...area.nodeViews.get(ctx.data.id).position };
       return ctx;
@@ -315,6 +370,7 @@ export default function Graph({
         queue = queue.then(() => sync(...args));
       },
       reveal: async (target) => {
+        stopPan();
         if (!target?.isConnected) return;
         const canvas = host.current.getBoundingClientRect();
         await area.area.zoom(Math.min(1, canvas.width / 360));
@@ -335,6 +391,7 @@ export default function Graph({
       fit: () => AreaExtensions.zoomAt(area, editor.getNodes()),
     };
     return () => {
+      stopPan();
       disposed = true;
       observer.disconnect();
       api.current = null;

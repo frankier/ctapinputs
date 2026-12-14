@@ -221,11 +221,9 @@ export default function App() {
       ),
     );
     if (source) next.sources.push({ pipeId, setId: source.uid });
+    positions.current[next.uid] = { pending: true };
     edit((f) => f.pipes.push(next));
-    if (source) {
-      navigate({ pipe: next.uid });
-      setView("Editor");
-    } else selectPipe(next.uid);
+    selectPipe(next.uid);
   }
   function connect(from, id, to) {
     const source = pipes.find((x) => x.uid === from),

@@ -11,7 +11,9 @@ Run `npm ci` and `npm start` in this directory, then open
   drawer. Each segment card shows its step sets, ordered calls,
   and configured arguments. Edit a value in place, use **Add parameter** for another
   override, or open **Arguments JSON** for a custom value. Collapse a step set to
-  see more of the graph. Drag a segment by its title. Drag a saved checkpoint to a
+  see more of the graph. **+ Add segment** prefers open space to the right,
+  then looks for a spot that needs the least panning. The canvas keeps your zoom
+  level and briefly highlights the new segment. Drag a segment by its title. Drag a saved checkpoint to a
   later segment, or choose its input in the segment header settings. Step header
   settings control checkpoint saving, step order, and branching. Each selected checkpoint creates
   a separate execution. Moving cards only changes the local layout.
