@@ -1,4 +1,13 @@
 // The form keeps text until export so incomplete JSON remains editable.
+export function operationId(name) {
+  const op = name.trim().replace(/\.m$/, "");
+  return !op || op.includes(":") ? op : "ctap:" + op.replace(/^CTAP_/, "");
+}
+
+export function operationLabel(name) {
+  return operationId(name).replace(/^(ctap|ctapinputs):/, "");
+}
+
 export function newCall(operation = "CTAP_load_data", args = {}) {
   return { fid: crypto.randomUUID(), funcName: operation, funcP: JSON.stringify(args) };
 }
@@ -134,13 +143,16 @@ export function makeDesign(form) {
         srcID: pipe.linearSettings.find((row) => row.uid === s.sourceSet)?.stepID,
       }),
       calls: s.funcsSettings.map((c) => {
-        const op = c.funcName.trim().replace(/\.m$/, "");
-        if (!op) throw Error("Select an operation");
-        if (op.startsWith("ctap:CTAP_"))
+        const operation = operationId(c.funcName);
+        if (!operation) throw Error("Select an operation");
+        if (operation.startsWith("ctap:CTAP_"))
           throw Error("CTAP operation IDs omit the MATLAB CTAP_ prefix");
-        const operation = op.includes(":") ? op : "ctap:" + op.replace(/^CTAP_/, "");
         try {
-          return { id: c.fid, operation, args: object(c.funcP || "{}", op + " arguments") };
+          return {
+            id: c.fid,
+            operation,
+            args: object(c.funcP || "{}", operationLabel(operation) + " arguments"),
+          };
         } catch (error) {
           error.focus = { pipe: pipe.uid, set: s.uid, call: c.fid };
           throw error;

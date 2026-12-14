@@ -416,6 +416,8 @@ pre {
   padding: 0.1rem 0.35rem;
 }
 .graph-operation {
+  width: 100%;
+  overflow-wrap: anywhere;
   margin: 0.25rem 0;
   font-family: ui-monospace, monospace;
 }
@@ -560,5 +562,58 @@ pre {
   }
   .workspace .graph {
     height: 65vh;
+  }
+}
+.operation-picker {
+  width: min(60rem, 94vw);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 1.2rem;
+  box-shadow: 0 8px 36px #172e4230;
+}
+.operation-picker::backdrop {
+  background: #172e4259;
+}
+.operation-browser {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  gap: 1.25rem;
+  height: min(34rem, 62dvh);
+}
+.operation-browser select {
+  height: 100%;
+  min-height: 0;
+  padding: 0.25rem;
+}
+.operation-browser option {
+  padding: 0.4rem;
+}
+.operation-help {
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-right: 0.5rem;
+}
+.operation-help dt {
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+  color: var(--muted);
+}
+.operation-help code {
+  color: var(--blue);
+  font-weight: bold;
+}
+.operation-help dd {
+  margin: 0.25rem 0 0.8rem;
+}
+.operation-picker .actions {
+  margin-top: 1rem;
+  justify-content: flex-end;
+}
+@media (max-width: 720px) {
+  .operation-browser {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 35% minmax(0, 1fr);
+    gap: 0.75rem;
   }
 }

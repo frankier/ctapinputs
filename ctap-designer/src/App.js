@@ -1,7 +1,7 @@
 import React, { useEffect, useReducer, useRef, useState } from "react";
 import Contents from "./Contents";
 import Graph from "./Graph";
-import { Field, OperationsList, Study, pretty } from "./Fields";
+import { Field, Study, pretty } from "./Fields";
 import {
   example,
   makeDesign,
@@ -394,7 +394,6 @@ export default function App() {
           </button>
         </div>
       </header>
-      <OperationsList />
       <nav aria-label="Workspace">
         {["Editor", "Study", "Review"].map((v) => (
           <button key={v} aria-current={v === view} onClick={() => setView(v)}>
@@ -517,7 +516,7 @@ export default function App() {
               ) && (
                 <p>
                   Running these operations requires a backend that implements them. The bundled
-                  Python executor provides ctapinputs:scale.
+                  Python executor provides scale.
                 </p>
               )}
               <h2>Export</h2>

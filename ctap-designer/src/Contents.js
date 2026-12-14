@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { operationLabel } from "./design";
 
 export default function Contents({ pipes, focus, navigate, open, onClose, returnRequest }) {
   const [collapsed, setCollapsed] = useState({});
@@ -67,7 +68,7 @@ export default function Contents({ pipes, focus, navigate, open, onClose, return
                 s.stepID || "Untitled step",
                 { pipe: p.uid, set: s.uid },
                 s.funcsSettings.map((c, i) =>
-                  row(c.fid, i + 1 + ". " + (c.funcName || "Choose operation"), {
+                  row(c.fid, i + 1 + ". " + (operationLabel(c.funcName) || "Choose operation"), {
                     pipe: p.uid,
                     set: s.uid,
                     call: c.fid,

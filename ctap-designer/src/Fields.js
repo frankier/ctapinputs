@@ -1,10 +1,11 @@
-import React, { useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { operationId, operationLabel } from "./design";
 import signatures from "../../signatures.json";
 import { CTAP_chanlocs } from "./Data/CTAP_chanlocs";
 
 const operations = Object.keys(signatures)
   .filter((id) => signatures[id].kind === "step")
-  .sort();
+  .sort((a, b) => operationLabel(a).localeCompare(operationLabel(b)));
 export const pretty = (v) => JSON.stringify(v, null, 2);
 export function parseObject(text) {
   try {
@@ -236,21 +237,88 @@ function FieldPopover({ label, children, trigger }) {
   );
 }
 
-export function OperationsList() {
+function OperationPicker({ id, close, choose }) {
+  const dialog = useRef(null);
+  const [selected, select] = useState(operations.includes(id) ? id : "");
+  const [custom, setCustom] = useState(selected ? "" : operationLabel(id));
+  const signature = signatures[selected];
+  const parameters = Object.entries(signature?.arguments || {});
+  useLayoutEffect(() => {
+    dialog.current.showModal();
+  }, []);
   return (
-    <datalist id="operations">
-      {operations.map((op) => (
-        <option key={op}>{op}</option>
-      ))}
-    </datalist>
+    <dialog
+      className="operation-picker"
+      ref={dialog}
+      aria-label="Choose function"
+      onClose={close}
+      onKeyDown={(e) => e.stopPropagation()}
+      onWheel={(e) => e.stopPropagation()}
+    >
+      <h2>Choose function</h2>
+      <div className="operation-browser">
+        <select
+          size={12}
+          aria-label="Functions"
+          value={selected}
+          onChange={(e) => select(e.target.value)}
+        >
+          {operations.map((op) => (
+            <option key={op} value={op}>
+              {operationLabel(op)}
+            </option>
+          ))}
+          <option value="">Custom function…</option>
+        </select>
+        <div className="operation-help" key={selected} tabIndex={0}>
+          {signature ? (
+            <>
+              <h2>{operationLabel(selected)}</h2>
+              <p>{signature.description}</p>
+              <h3>Parameters</h3>
+              {!parameters.length && <p>No parameters listed.</p>}
+              <dl>
+                {parameters.map(([name, spec]) => (
+                  <React.Fragment key={name}>
+                    <dt>
+                      <code>{name}</code> · {spec.type || "type unspecified"}
+                      {signature.required?.includes(name) && " · required"}
+                    </dt>
+                    <dd>{spec.description}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            </>
+          ) : (
+            <label>
+              Custom function
+              <input value={custom} onChange={(e) => setCustom(e.target.value)} />
+            </label>
+          )}
+        </div>
+      </div>
+      <div className="actions">
+        <button onClick={() => dialog.current.close()}>Cancel</button>
+        <button
+          className="primary"
+          disabled={!selected && !custom.trim()}
+          onClick={() => {
+            dialog.current.close();
+            choose(selected || (custom === operationLabel(id) ? id : operationId(custom)));
+          }}
+        >
+          Use function
+        </button>
+      </div>
+    </dialog>
   );
 }
 
 export function CallFields({ call, mutate }) {
   const jsonTrigger = useRef(null);
+  const [picking, setPicking] = useState(false);
   const args = parseObject(call.funcP);
-  const name = call.funcName.replace(/\.m$/, "");
-  const id = name.includes(":") ? name : "ctap:" + name.replace(/^CTAP_/, "");
+  const id = operationId(call.funcName);
   const signature = Object.hasOwn(signatures, id) ? signatures[id] : undefined;
   const specs = signature?.arguments || {};
   function set(key, value) {
@@ -277,17 +345,23 @@ export function CallFields({ call, mutate }) {
   const available = Object.entries(specs).filter(([key]) => args && !Object.hasOwn(args, key));
   return (
     <>
-      <input
-        className="graph-operation"
+      <button
+        className="graph-operation between"
         title={signature?.description}
-        aria-label="Operation"
-        list="operations"
-        value={call.funcName}
-        onChange={(e) => {
-          const v = e.target.value;
-          mutate((c) => (c.funcName = v));
-        }}
-      />
+        aria-haspopup="dialog"
+        onClick={() => setPicking(true)}
+      >
+        {operationLabel(id) || "Choose function"} <span aria-hidden="true">▾</span>
+      </button>
+      {picking && (
+        <OperationPicker
+          id={id}
+          close={() => setPicking(false)}
+          choose={(op) => {
+            if (op !== id) mutate((c) => (c.funcName = op));
+          }}
+        />
+      )}
       {Object.entries(args || {}).map(([key, value]) => {
         const spec = {
           key,

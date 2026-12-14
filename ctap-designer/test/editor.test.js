@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { example, makeDesign, newCall, newPipe, newRecipe, openDesign } from "../src/design.js";
+import {
+  example,
+  makeDesign,
+  newCall,
+  newPipe,
+  newRecipe,
+  openDesign,
+  operationLabel,
+} from "../src/design.js";
 
 function branched() {
   const f = example(),
@@ -62,4 +70,13 @@ test("import does not silently drop unsupported source semantics", () => {
   const job = makeDesign(example());
   job.design.instances[0].source = { kind: "external", path: "custom" };
   assert.throws(() => openDesign(job), /unsupported/);
+});
+
+test("short function labels preserve operation IDs on export", () => {
+  const form = example();
+  form.pipes[0].linearSettings[1].funcsSettings = [newCall("CTAP_load_data.m")];
+  const ids = makeDesign(form).design.pipelines[0].stepSets.map((s) => s.calls[0].operation);
+  assert.deepEqual(ids, ["ctapinputs:scale", "ctap:load_data"]);
+  assert.deepEqual(ids.map(operationLabel), ["scale", "load_data"]);
+  assert.equal(operationLabel("CTAP_load_data.m"), "load_data");
 });

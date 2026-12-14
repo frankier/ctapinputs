@@ -5,7 +5,8 @@ Run `npm ci` and `npm start` in this directory, then open
 `npm run build`. All assets are bundled locally.
 
 - **Editor** opens on the canvas. Use **Contents** to jump to a segment, step set,
-  or call. Choosing a call reveals its operation field. Press Escape in the
+  or call. Click the function name to browse functions and parameter help.
+  Select **Use function** to apply your choice or Escape to cancel. Press Escape in the
   editor to return to its Contents entry. On narrow screens Contents opens as a
   drawer. Each segment card shows its step sets, ordered calls,
   and configured arguments. Edit a value in place, use **Add parameter** for another
