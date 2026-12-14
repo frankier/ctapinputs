@@ -187,6 +187,7 @@ function Segment({
 }
 
 export default function Graph({
+  api,
   pipes,
   active,
   select,
@@ -200,7 +201,6 @@ export default function Graph({
   positions,
 }) {
   const host = useRef(null),
-    api = useRef(null),
     latest = useRef(null);
   const [mounts, setMounts] = useState({});
   latest.current = { connect, disconnect, pipes };
@@ -397,12 +397,12 @@ export default function Graph({
       api.current = null;
       queue.finally(() => area.destroy());
     };
-  }, [positions]);
+  }, [api, positions]);
   useEffect(() => {
     api.current?.sync(pipes);
-  }, [pipes]);
+  }, [api, pipes]);
   return (
-    <div className="graph-wrap">
+    <>
       <div className="graph" ref={host} aria-label="Pipeline branch graph" />
       {pipes.map(
         (pipe) =>
@@ -426,9 +426,6 @@ export default function Graph({
             pipe.uid,
           ),
       )}
-      <button className="fit" onClick={() => api.current?.fit()}>
-        Fit graph
-      </button>
-    </div>
+    </>
   );
 }

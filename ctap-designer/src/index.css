@@ -233,9 +233,6 @@ legend,
 .chips button {
   font-size: 0.8rem;
 }
-.graph-wrap {
-  position: relative;
-}
 .graph {
   height: calc(100vh - 165px);
   min-height: 420px;
@@ -246,9 +243,10 @@ legend,
   background-size: 18px 18px;
 }
 .fit {
-  position: absolute;
-  bottom: 1rem;
-  left: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
 }
 .segment {
   width: 208px;
@@ -359,6 +357,14 @@ pre {
   }
   header h1 {
     font-size: 1.2rem;
+  }
+  .section-title {
+    gap: 0.4rem;
+    padding: 0 0.5rem;
+  }
+  .section-title button {
+    padding-inline: 0.45rem;
+    font-size: 0.88rem;
   }
   .graph {
     height: 48vh;
@@ -499,36 +505,36 @@ pre {
     width: 310px;
   }
 }
-.workspace.has-contents {
+.workspace.has-outline {
   grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
 }
-.contents {
+.outline {
   min-width: 0;
   background: white;
   overflow: auto;
   max-height: calc(100vh - 118px);
   border-right: 1px solid var(--line);
 }
-.contents ul {
+.outline ul {
   list-style: none;
   padding: 0 0.3rem;
   margin: 0.25rem 0;
 }
-.contents ul ul {
+.outline ul ul {
   padding-left: 0.8rem;
 }
-.contents-row {
+.outline-row {
   display: flex;
   align-items: baseline;
 }
-.contents-row button {
+.outline-row button {
   background: transparent;
   border: 0;
   text-align: left;
   padding: 0.3rem;
   overflow-wrap: anywhere;
 }
-.contents-row button[aria-current="true"] {
+.outline-row button[aria-current="true"] {
   background: var(--pale);
   color: var(--blue);
   font-weight: 650;
@@ -552,10 +558,10 @@ pre {
   margin: 0.12rem;
 }
 @media (max-width: 720px) {
-  .workspace.has-contents {
+  .workspace.has-outline {
     grid-template-columns: minmax(0, 1fr);
   }
-  .contents {
+  .outline {
     position: absolute;
     inset: 0 auto 0 0;
     width: min(19rem, 88%);

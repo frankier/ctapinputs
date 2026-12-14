@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { operationLabel } from "./design";
 
-export default function Contents({ pipes, focus, navigate, open, onClose, returnRequest }) {
+export default function Outline({ pipes, focus, navigate, open, onClose, returnRequest }) {
   const [collapsed, setCollapsed] = useState({});
   const panel = useRef(null),
     restored = useRef(returnRequest);
@@ -21,7 +21,7 @@ export default function Contents({ pipes, focus, navigate, open, onClose, return
     const current = path.pipe === focus.pipe && path.set === focus.set && path.call === focus.call;
     return (
       <li key={id}>
-        <div className="contents-row">
+        <div className="outline-row">
           {children && (
             <button
               aria-label={(collapsed[id] ? "Expand " : "Collapse ") + label}
@@ -41,19 +41,19 @@ export default function Contents({ pipes, focus, navigate, open, onClose, return
   }
   return (
     <aside
-      id="editor-contents"
+      id="editor-outline"
       ref={panel}
       hidden={!open}
-      className="contents"
-      aria-label="Contents"
+      className="outline"
+      aria-label="Outline"
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose();
       }}
     >
       <div className="section-title">
-        Contents
-        <button aria-label="Close Contents" onClick={onClose}>
-          ×
+        Outline
+        <button aria-label="Close Outline" onClick={onClose}>
+          &lt;&lt;
         </button>
       </div>
       <ul>

@@ -1,5 +1,5 @@
 import React, { useEffect, useReducer, useRef, useState } from "react";
-import Contents from "./Contents";
+import Outline from "./Outline";
 import Graph from "./Graph";
 import { Field, Study, pretty } from "./Fields";
 import {
@@ -112,26 +112,27 @@ export default function App() {
     [focus, select] = useState({}),
     [notice, setNotice] = useState("");
   const [storageError, setStorageError] = useState(false);
-  const [contentsOpen, setContentsOpen] = useState(() => !matchMedia("(max-width: 720px)").matches);
+  const [outlineOpen, setOutlineOpen] = useState(() => !matchMedia("(max-width: 720px)").matches);
   const [returnRequest, setReturnRequest] = useState(0);
   const [destination, setDestination] = useState(null);
-  const contentsButton = useRef(null);
-  function closeContents() {
-    setContentsOpen(false);
-    contentsButton.current?.focus();
+  const outlineButton = useRef(null);
+  const graphApi = useRef(null);
+  function closeOutline() {
+    setOutlineOpen(false);
+    requestAnimationFrame(() => outlineButton.current?.focus());
   }
-  function returnToContents() {
-    setContentsOpen(true);
+  function returnToOutline() {
+    setOutlineOpen(true);
     setReturnRequest((n) => n + 1);
   }
   function navigate(path) {
     select(path);
     setDestination({ ...path });
-    if (matchMedia("(max-width: 720px)").matches) setContentsOpen(false);
+    if (matchMedia("(max-width: 720px)").matches) setOutlineOpen(false);
   }
   useEffect(() => {
     const media = matchMedia("(max-width: 720px)");
-    const resize = () => setContentsOpen(!media.matches);
+    const resize = () => setOutlineOpen(!media.matches);
     media.addEventListener("change", resize);
     return () => media.removeEventListener("change", resize);
   }, []);
@@ -426,13 +427,13 @@ export default function App() {
         </div>
       )}
       {view === "Editor" ? (
-        <main className={"workspace" + (contentsOpen ? " has-contents" : "")}>
-          <Contents
+        <main className={"workspace" + (outlineOpen ? " has-outline" : "")}>
+          <Outline
             pipes={pipes}
             focus={selection}
             navigate={navigate}
-            open={contentsOpen}
-            onClose={closeContents}
+            open={outlineOpen}
+            onClose={closeOutline}
             returnRequest={returnRequest}
           />
           <section
@@ -440,22 +441,39 @@ export default function App() {
             onKeyDown={(e) => {
               if (e.key === "Escape" && !e.target.closest("[popover]")) {
                 e.preventDefault();
-                returnToContents();
+                returnToOutline();
               }
             }}
           >
             <div className="section-title">
               <button
-                ref={contentsButton}
-                aria-controls="editor-contents"
-                aria-expanded={contentsOpen}
-                onClick={() => (contentsOpen ? closeContents() : returnToContents())}
+                ref={outlineButton}
+                hidden={outlineOpen}
+                aria-controls="editor-outline"
+                aria-expanded={outlineOpen}
+                onClick={returnToOutline}
               >
-                Contents
+                Outline <span aria-hidden="true">&gt;&gt;</span>
+              </button>
+              <button className="fit" onClick={() => graphApi.current?.fit()}>
+                <svg
+                  aria-hidden="true"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z" />
+                </svg>
+                Fit
               </button>
               <button onClick={() => addPipeline()}>+ Add segment</button>
             </div>
             <Graph
+              api={graphApi}
               {...{
                 pipes,
                 settings,

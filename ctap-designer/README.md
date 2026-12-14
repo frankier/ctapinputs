@@ -4,10 +4,10 @@ Run `npm ci` and `npm start` in this directory, then open
 <http://127.0.0.1:8000>. The standalone build is available in `dist/` after
 `npm run build`. All assets are bundled locally.
 
-- **Editor** opens on the canvas. Use **Contents** to jump to a segment, step set,
+- **Editor** opens on the canvas. Use **Outline** to jump to a segment, step set,
   or call. Click the function name to browse functions and parameter help.
   Select **Use function** to apply your choice or Escape to cancel. Press Escape in the
-  editor to return to its Contents entry. On narrow screens Contents opens as a
+  editor to return to its Outline entry. On narrow screens Outline opens as a
   drawer. Each segment card shows its step sets, ordered calls,
   and configured arguments. Edit a value in place, use **Add parameter** for another
   override, or open **Arguments JSON** for a custom value. Collapse a step set to
